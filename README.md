@@ -1,91 +1,80 @@
 # video-forge
 
-Multi-channel AI video generation + voiceover assembly engine for AI coding agents —
-text-to-video, image-to-video, video editing, TTS voiceover (zh/en) and ffmpeg
-assembly. Same family as [image-forge](https://github.com/x-rush/image-forge) and
-[music-forge](https://github.com/x-rush/music-forge): model routing, endpoints,
-parameter enums and pricing live in one JSON registry — **adding a model is
-configuration, not code**. Zero dependencies beyond Node >= 18 (ffmpeg/ffprobe
-for assembly and duration checks).
+多通道 AI 视频生成 + 配音合成引擎（fal 默认优先、Replicate 一等通道）。文生视频、图生视频、首尾帧、多模态参考、视频编辑、TTS 配音（中/英）与 ffmpeg 合成。模型/操作/参数/价格在 `models.json` —— **加模型或参数是改 JSON，不改代码**。
 
-| Channel | Models | Auth | Billing | Status |
+## 通道与模型（2026-11-26）
+
+| 通道 | 模型 | 鉴权 | 计费 | 状态 |
 |---|---|---|---|---|
-| fal.ai (queue API) | `wan30`, `seedance20`, `seedance25`, `h3`, `h3-max`, `h3-max-turbo`, `omni-flash`, `omni-flash-11` | `FAL_KEY` | per second × resolution ($0.015-1.16/s) | **schemas live-verified**; wan30 + h3-max-turbo full-chain live |
-| ElevenLabs (TTS, English) | flash/turbo/multilingual v2.5 | `ELEVENLABS_API_KEY` | free tier 10k chars/mo (library voices need paid plan via API) | live-verified (own generated voices) |
-| Volcano 豆包 (TTS, Chinese) | seed-tts-2.0 voices (`_uranus_bigtts`) | `VOLC_TTS_API_KEY` | per char | live-verified (V3 unidirectional) |
-| Replicate (video) | scaffold | `REPLICATE_API_TOKEN` | GPU time | auth-verified; first real run pending |
+| fal.ai（队列） | wan30 / seedance20 / seedance25 / h3 / h3-max / h3-max-turbo / omni-flash / omni-flash-11（41 端点） | `FAL_KEY` | 按秒×分辨率 | 全端点 schema 已归档；主要链路实测 |
+| Replicate（predictions） | wan30→`alibaba/wan-3`、seedance20/25、h3、omni-flash-11→`google/gemini-omni-1.1` | `REPLICATE_API_TOKEN` | 按秒×分辨率×是否含视频输入 | schema/价格公开页采集；h3-max 系与 omni v1 无对应 |
+| ElevenLabs（TTS 英文） | flash/turbo/multilingual v2.5 | `ELEVENLABS_API_KEY` | 免费档 10k 字符/月 | 实测 |
+| 火山豆包（TTS 中文） | seed-tts-2.0 | `VOLC_TTS_API_KEY` | 按字符 | 实测 |
 
-> fal.ai is an aggregator: vendor pricing may change (H3 promo rates end
-> 2026-10-15). Generation costs real money per submit — budget gates via
-> `budget.mjs`, overspend exits 2.
-
-## Install
+## 安装
 
 ```bash
 git clone https://github.com/x-rush/video-forge.git ~/.agents/skills/video-forge
+export FAL_KEY=...                 # 必需
+export REPLICATE_API_TOKEN=...     # 可选：Replicate 通道/自动切换
+export ELEVENLABS_API_KEY=...      # 可选：英文配音
+export VOLC_TTS_API_KEY=...        # 可选：中文配音
 ```
 
-Set keys as env vars (token-file alternatives in `models.json`):
+Node ≥ 18；`ffmpeg`/`ffprobe` 用于合成与校验。
 
-```bash
-export FAL_KEY=...               # fal.ai, required for video
-export ELEVENLABS_API_KEY=...    # optional, English voiceover
-export VOLC_TTS_API_KEY=...      # optional, Chinese voiceover (Doubao seed-tts V3)
-```
-
-Voiceover language split: **Chinese → volc (Doubao), English → ElevenLabs.**
-
-## Usage
+## 用法
 
 ```bash
 GEN=~/.agents/skills/video-forge/scripts/gen-video.mjs
 
-# Cheapest t2v — wan-3.0 480p×5s ≈ $0.25 (silent)
-node $GEN --model wan30 --prompt "雨夜霓虹街头，慢镜头" --resolution 480p --duration 5
-
-# i2v first choice — H3 Max Turbo promo $0.015/s → 6s ≈ $0.09
-node $GEN --model h3-max-turbo --image first-frame.png --prompt "镜头缓缓推进"
-
-# Native audio — Gemini Omni Flash 1.1, 360p $0.03/s
-node $GEN --model omni-flash-11 --prompt "海边日出，海浪与鸥鸣" --duration 5
-
-# Video editing (docs) — wan-3.0 reference-to-video
+node $GEN --list                                           # 目录：模型×通道×操作×参数×价格
+node $GEN --model wan30 --prompt "雨夜霓虹" --resolution 480p --duration 5 --out ./out
+node $GEN --model h3-max-turbo --image first.png --prompt "镜头推进"
 node $GEN --model wan30 --video-input clip.mp4 --prompt "改成赛博朋克色调"
+node $GEN --model seedance25 --provider replicate --prompt "…" --resolution 480p --duration 5
+node $GEN --model seedance25 --prompt "…" --dry-run      # 只校验+估价（无需 key）
+node $GEN --resume <request_id/prediction_id>             # 重取，不重复扣费
 
-# Premium tiers — think before you spend
-node $GEN --model seedance25 --prompt "史诗级航拍穿越峡谷"   # $0.22-1.16/s
-
-# Re-fetch a finished request (download only, no re-charge)
-node $GEN --model wan30 --resume <request_id>
-
-# Voiceover + assembly
-TTS=~/.agents/skills/video-forge/scripts/gen-tts.mjs
-node $TTS --text "大家好，欢迎收看本期节目。" --model eleven_flash_v2_5 --out vo.mp3
-node $TTS --quota          # ElevenLabs remaining chars
-node ~/.agents/skills/video-forge/scripts/assemble.mjs \
-  --video video.mp4 --voiceover vo.mp3 --bgm music.mp3 --duck --fade 0.5
-
-# Spend / budget (dual axis: video USD + TTS chars)
+node ~/.agents/skills/video-forge/scripts/gen-tts.mjs --text "…" --out vo.mp3
+node ~/.agents/skills/video-forge/scripts/assemble.mjs --video video.mp4 --voiceover vo.mp3 --duck
+node ~/.agents/skills/video-forge/scripts/inspect.mjs --input video.mp4
 node ~/.agents/skills/video-forge/scripts/budget.mjs --check
-node ~/.agents/skills/video-forge/scripts/budget.mjs --set 10 --set-chars 5000
 ```
 
-Selection rules (user-mandated 2026-10-10): **t2v & video editing → wan30;
-i2v → h3-max-turbo; premium narrative → seedance; native audio → omni-flash-11;
-2K/4K → h3.** Silent models get dubbed via gen-tts + assemble.
+细节：`--help`、`reference/params.md`（参数总表）、`reference/channels.md`（双通道选型与价格）。
 
-Every successful generation appends to `scripts/gen-log.jsonl` (gitignored).
-Output lands in `./video-output/<timestamp>-<model>/video.mp4` plus `meta.json`
-with the full task payload.
+## 结构
 
-## Extending
+```
+video-forge/
+├── SKILL.md
+├── models.json                  # registry v2：channels[ch].ops[op] = path/slug + inputs + params + price
+├── providers/                   # fal-video.mjs / replicate-video.mjs / tts-*
+├── reference/
+│   ├── channels.md              # 双通道：可用性/字段名对照/价格/切换语义
+│   ├── params.md                # 参数总表（生成物）
+│   ├── endpoint-schemas.json    # fal 41 端点 schema 归档
+│   ├── replicate-schemas.json   # Replicate 公开页 schema+价格（免 token）
+│   ├── endpoints.md / prompting.md / lessons.md / quality-matrix.md
+└── scripts/
+    ├── gen-video.mjs            # 视频 CLI
+    ├── gen-tts.mjs / assemble.mjs / inspect.mjs / gen-srt.mjs / budget.mjs
+    ├── harvest-replicate.mjs    # Replicate 采集/漂移检查
+    ├── gen-params-doc.mjs       # registry → params.md
+    └── verify.mjs               # 离线校验矩阵
+```
 
-- **Add a model**: read the fal model page → add an entry to `models.json`
-  (`endpoint` / `image_endpoint` / `edit_endpoint` / enums / `price_per_second`) →
-  one smoke generation → backfill live enums. No code changes.
-- **Add a channel**: copy the contract in `providers/fal-video.mjs`, implement
-  `generate()`, register `auth_env` / `auth_file` in `models.json` providers.
+## 校验
 
-## License
+```bash
+node scripts/verify.mjs                                    # registry↔schema + 全操作 dry-run + 文档卫生
+node scripts/gen-params-doc.mjs                            # 刷新 params.md
+node scripts/harvest-replicate.mjs --check reference/replicate-schemas.json
+```
 
-MIT. Keys, generated videos and spend logs stay on your machine.
+## 说明
+
+- 价格为估算（fal 按秒×分辨率；Replicate 按秒×分辨率×video_in），实际以控制台为准。
+- H3 促销价如已变动，请更新 `models.json` 的价格档。
+- License: MIT

@@ -1,345 +1,391 @@
 #!/usr/bin/env node
-// video-forge 生成入口 — 单命令出片：提交 → 轮询 → 下载 → 校验 → 记账
-// 用法：
-//   node gen-video.mjs --model wan30 --prompt "雨夜霓虹街头，慢镜头" --resolution 480p --duration 5
-//   node gen-video.mjs --model veo31-fast --prompt "……" --duration 6 --no-audio     # 音频档省钱
-//   node gen-video.mjs --model wan30 --prompt "……" --image 首帧.png                # 图生视频（docs）
-//   node gen-video.mjs --resume <request_id> --model wan30                        # 重取任务只下载
-//   node gen-video.mjs --report                                                    # 本机账本报表
-// 零依赖，Node >= 18（ffprobe 可选，用于时长校验）。账本：脚本旁 gen-log.jsonl。
-
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join, resolve, extname } from "node:path";
-import { execFileSync } from "node:child_process";
+/**
+ * video-forge 生成入口 v2 — 单命令出片：提交 → 轮询 → 下载 → 校验 → 记账
+ * 多通道：fal 默认优先，Replicate 一等通道（5/8 模型可用，1 个近似，2 个 fal 独占）
+ * registry v2 驱动：操作(ops) × 参数规格(params) × 价格(price)；加模型/参数=改 models.json
+ *
+ * 用法：
+ *   node gen-video.mjs --model wan30 --prompt "雨夜霓虹街头，慢镜头" --resolution 480p --duration 5
+ *   node gen-video.mjs --model h3-max-turbo --image 首帧.png --prompt "镜头缓缓推进"
+ *   node gen-video.mjs --model h3-max-turbo --image 首帧.png --last-image 尾帧.png --prompt "…"
+ *   node gen-video.mjs --model wan30 --video-input clip.mp4 --prompt "改成赛博朋克色调"   # edit/reference 操作
+ *   node gen-video.mjs --model wan30 --op relight?   # 扩展端点用 --op extend/relight/recast/insert/3d/camera/lipsync
+ *   node gen-video.mjs --model seedance25 --provider replicate --prompt "…" --duration 5
+ *   node gen-video.mjs --list                # 机器可读目录（模型×通道×操作×参数×价格）
+ *   node gen-video.mjs --dry-run             # 只校验+估价（不需要 key）
+ */
+import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve, extname } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SKILL = dirname(HERE);
-const REGISTRY = JSON.parse(readFileSync(join(SKILL, "models.json"), "utf8"));
-// [live 2026-10-13] schema 即守门：38 端点的 fal OpenAPI 存档（path/properties/enum/required 全量）
-// fal 队列提交不校验 body、worker 对未知参数静默忽略——这里不逐键对照，事故必然重演
-const SCHEMAS = JSON.parse(readFileSync(join(SKILL, "reference", "endpoint-schemas.json"), "utf8"));
-const LOG = join(HERE, "gen-log.jsonl");
-const BUDGET = join(HERE, "budget.json");
+const REG = JSON.parse(readFileSync(join(SKILL, 'models.json'), 'utf8'));
+const BUDGET = join(HERE, 'budget.json');
+const LOG = join(HERE, 'gen-log.jsonl');
+const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4' };
 
 const die = (msg, code = 2) => { console.error(`❌ ${msg}`); process.exit(code); };
-const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
-const hasFlag = (name) => process.argv.includes(`--${name}`);
+const usageDie = (msg) => die(msg, 1);
+const ok = (m) => console.log(m);
+const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : undefined; };
+const hasFlag = (n) => process.argv.includes('--' + n);
+function parseVal(v) { if (v === 'true') return true; if (v === 'false') return false; if (/^-?\d+$/.test(v)) return Number(v); if (/^-?\d+\.\d+$/.test(v)) return Number(v); return v; }
 
-const VIDEO_MODELS = REGISTRY.video_models;
-if (hasFlag("report")) { execFileSync(process.execPath, [join(HERE, "budget.mjs")], { stdio: "inherit" }); process.exit(0); }
-if (process.argv.includes("--help") || !process.argv[2]) {
-  console.log(`video-forge gen-video — 文生/图生视频（fal 队列；Replicate 待 token）
-
-必选（二选一）:
-  --model <alias>     模型别名，见 models.json（${Object.keys(VIDEO_MODELS).join(", ")}）
-  --resume <req_id>   重取 fal 任务（配 --model <alias>，只下载不重新扣费）
-
-生成参数:
-  --prompt <text>     画面描述（必填，除非 --resume）
-  --image <path>      首帧图（图生视频；吃 image-forge 的出图正好）
-  --last-image <path> 尾帧图（与 --image 搭用=首尾帧双控；也可单独用=仅定尾帧；走 image_endpoint）
-  --video-input <path> 参考视频（视频编辑，走 edit_endpoint，docs 状态；与 --image 互斥）
-  --use <name>        调用注册表 extra_endpoints 里的扩展端点（reference/extend/relight/lipsync 等，docs 状态）
-  --resolution <档>   分辨率，枚举见各模型（默认取注册表第一档=最便宜）
-  --aspect <比例>     画幅，如 16:9 / 9:16 / adaptive
-  --duration <秒>     时长（数字；注册表按模型自动转 int / '6' / '6s' 形态）
-  --no-audio          关闭原生音频（veo 系 generate_audio / wan audio / seedance generate_audio）
-  --seed N            复现种子（registry 登记了 seed 的模型：wan30/seedance/H3 系）
-  --negative <text>   反向提示（仅 klingv3-turbo，docs）
-  --advanced-json <p> 合并进请求体的 JSON 文件（逐键对照 schema 校验：未知键/枚举违反硬报错；参数名查 reference/endpoint-schemas.json）
-  --out <dir>         输出目录（默认 ./video-output/<时间戳>-<别名>/）
-  --report            查看账本报表`);
-  process.exit(0);
+// ---------------- 参数解析 ----------------
+function parseArgs() {
+  const a = { model: null, prompt: null, images: [], last: null, videos: [], audios: [], op: null, provider: null,
+    params: {}, out: null, n: 1, dryRun: false, list: false, report: false, resume: null, fallback: true,
+    allowUnknown: false, upload: false, force: false, resolution: null, aspect: null, duration: null, seed: null,
+    noAudio: false, advanced: null, given: new Set() };
+  const argv = process.argv.slice(2);
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i]; const next = () => argv[++i] ?? usageDie(`${k} 缺少值`);
+    if (k === '--model') a.model = next();
+    else if (k === '--prompt') a.prompt = next();
+    else if (k === '--image') { a.images.push(next()); a.given.add('image'); }
+    else if (k === '--last-image') { a.last = next(); a.given.add('last'); }
+    else if (k === '--video-input' || k === '--video') { a.videos.push(next()); a.given.add('video'); }
+    else if (k === '--audio') { a.audios.push(next()); a.given.add('audio'); }
+    else if (k === '--op' || k === '--use') { a.op = next(); a.given.add('op'); }
+    else if (k === '--provider') { a.provider = next(); a.given.add('provider'); }
+    else if (k === '--param') { const kv = next(); const j = kv.indexOf('='); if (j < 0) usageDie(`--param 需要 k=v`); a.params[kv.slice(0, j)] = parseVal(kv.slice(j + 1)); }
+    else if (k === '--advanced-json') a.advanced = next();
+    else if (k === '--out') a.out = next();
+    else if (k === '--n') a.n = Number(next());
+    else if (k === '--resolution') { a.resolution = next(); a.given.add('resolution'); }
+    else if (k === '--aspect') { a.aspect = next(); a.given.add('aspect'); }
+    else if (k === '--duration') { a.duration = Number(next()); a.given.add('duration'); }
+    else if (k === '--seed') { a.seed = Number(next()); a.given.add('seed'); }
+    else if (k === '--no-audio') a.noAudio = true;
+    else if (k === '--dry-run') a.dryRun = true;
+    else if (k === '--list' || k === '--intent') a.list = true;
+    else if (k === '--report') a.report = true;
+    else if (k === '--resume') a.resume = next();
+    else if (k === '--no-fallback') a.fallback = false;
+    else if (k === '--allow-unknown') a.allowUnknown = true;
+    else if (k === '--upload') a.upload = true;
+    else if (k === '--force') a.force = true;
+    else if (k === '--help' || k === '-h') a.help = true;
+    else usageDie(`未知参数 ${k}（--help 查看用法）`);
+  }
+  return a;
 }
 
-const alias = arg("model");
-const modelDef = VIDEO_MODELS[alias];
-if (!modelDef) die(`未知模型别名 "${alias}"，可选：${Object.keys(VIDEO_MODELS).join(", ")}`);
-const providerName = arg("provider") || Object.keys(modelDef.availability)[0];
-const channel = modelDef.availability[providerName];
-const providerDef = REGISTRY.providers[providerName];
-if (!channel || !providerDef) die(`模型 ${alias} 未在渠道 ${providerName} 上架（token 实测后往 models.json 加 availability）`);
-
-const prompt = arg("prompt");
-const imagePath = arg("image");
-const lastImagePath = arg("last-image");
-const videoInputPath = arg("video-input");
-const audioInputPath = arg("audio");
-if (imagePath && videoInputPath) die("--image 与 --video-input 互斥（一次任务要么首帧图要么参考视频）");
-if (lastImagePath && videoInputPath) die("--last-image 与 --video-input 互斥（尾帧走图生视频端点，不是视频编辑）");
-const useEndpoint = arg("use");
-const extraDef = useEndpoint ? channel.extra_endpoints?.[useEndpoint] : null;
-if (useEndpoint && !extraDef) die(`--use ${useEndpoint} 未在注册表 extra_endpoints 登记（可用：${Object.keys(channel.extra_endpoints ?? {}).join(", ") || "无"}）`);
-const resumeId = arg("resume");
-if (!resumeId && !prompt && !arg("advanced-json")) die("缺 --prompt（总得告诉它拍什么；用 --advanced-json 时 JSON 内的 prompt 可替代）");
-const dryRun = hasFlag("dry-run"); // 全量校验但不提交（agent 测试 / 用户预检）
-if (prompt && prompt.length > 2000) die(`prompt ${prompt.length} 字符过长（视频模型一般 ≤1500），先精简`);
-
-// ---------- 鉴权（env 优先，退 gitignored token 文件；绝不写入任何文件/日志） ----------
-const authEnvNames = Array.isArray(providerDef.auth_env) ? providerDef.auth_env : [providerDef.auth_env];
-let apiKey = authEnvNames.map((n) => process.env[n]).find(Boolean);
-if (!apiKey && providerDef.auth_file) {
-  const p = join(SKILL, providerDef.auth_file);
-  if (existsSync(p)) apiKey = readFileSync(p, "utf8").trim();
-}
-if (!apiKey) die(`缺少鉴权：设环境变量 ${authEnvNames.join(" 或 ")}，或写入 ${providerDef.auth_file}（已 gitignore）`);
-
-// ---------- 预算门（超支 exit 2，与 image-forge/music-forge 同语义） ----------
-function budgetCheck(estUsd) {
-  const conf = existsSync(BUDGET) ? JSON.parse(readFileSync(BUDGET, "utf8")) : null;
-  if (!conf?.monthly_usd || providerName !== "fal") return;
-  const entries = existsSync(LOG)
-    ? readFileSync(LOG, "utf8").split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((e) => e?.channel === "fal")
-    : [];
-  const now = new Date();
-  const spent = entries.filter((e) => { const d = new Date(e.ts); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); }).reduce((s, e) => s + (e.est_usd ?? 0), 0);
-  if (spent + estUsd > conf.monthly_usd) {
-    console.error(`[BLOCKED:BUDGET] ⛔ fal 通道本月已花 $${spent.toFixed(2)} / $${conf.monthly_usd}，这一发估算 $${estUsd.toFixed(2)} 会顶破月预算——继续须用户明示同意`); process.exit(2);
-  }
-}
-
-// ---------- 参数组装（枚举校验 + duration 按模型形态转换） ----------
-function buildParams() {
-  const P = channel.params ?? {};
-  const p = {};
-  p.prompt = prompt;
-  // 路由显式化：本发的目标端点在此一处决定（校验/meta/账本共用，杜绝"计划"与"实发"分叉）
-  const routedEndpoint = videoInputPath
-    ? (channel.edit_endpoint ?? die(`模型 ${alias} 未登记视频编辑端点`))
-    : useEndpoint ? extraDef.path
-    : (imagePath || lastImagePath) ? channel.image_endpoint
-    : channel.endpoint;
-  const schemaProps = Object.values(SCHEMAS).find((e) => e.path === routedEndpoint)?.properties ?? null;
-  // schema 已知时以端点 schema 为准；无存档时退回注册表行为（schemaHas 恒真）
-  const schemaHas = (k) => (schemaProps ? k in schemaProps : true);
-  // ⚠️ 防误扣费守门：registry 登记了枚举的字段才下发（自动取默认档）；
-  // 未登记（docs 状态）时用户显式传参 → 硬报错——合法请求会真实出片扣费，禁止盲传
-  const wantRes = arg("resolution");
-  if (wantRes) {
-    if (!Array.isArray(P.resolution)) die(`--resolution 传入但 ${alias} 的 resolution 枚举未登记（docs 状态禁止盲传——用 --advanced-json 显式传，或首跑实测后回填 registry）`);
-    p.resolution = P.resolution.includes(wantRes) ? wantRes : die(`--resolution ${wantRes} 不在 ${alias} 枚举 ${JSON.stringify(P.resolution)} 内`);
-  } else if (Array.isArray(P.resolution) && schemaHas("resolution")) {
-    p.resolution = P.resolution[0]; // 已登记：默认取第一档（注册表按最便宜排序）
-  }
-  const wantAspect = arg("aspect");
-  if (wantAspect) {
-    if (!Array.isArray(P.aspect_ratio)) die(`--aspect 传入但 ${alias} 的 aspect_ratio 枚举未登记（docs 状态禁止盲传）`);
-    p.aspect_ratio = P.aspect_ratio.includes(wantAspect) ? wantAspect : die(`--aspect ${wantAspect} 不在枚举 ${JSON.stringify(P.aspect_ratio)} 内`);
-  } else if (Array.isArray(P.aspect_ratio) && schemaHas("aspect_ratio")) {
-    p.aspect_ratio = P.aspect_ratio.includes("16:9") ? "16:9" : P.aspect_ratio[0];
-  }
-  // [live 2026-10-13] i2v/双帧模式：首帧图宽高比与画幅不一致时自动跟随。
-  // 仅当路由端点的 schema 真收 aspect_ratio 才下发（h3 系 i2v 画幅跟随首帧图，schema 无此参数——硬塞会被静默忽略）
-  if ((imagePath || lastImagePath) && !p.aspect_ratio && channel.image_endpoint && schemaProps?.aspect_ratio) {
-    try {
-      const dim = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", resolve(imagePath)], { encoding: "utf8" }).trim();
-      const [w, h] = dim.split(",").map(Number);
-      if (w && h) {
-        const ratio = w / h;
-        const candidates = schemaProps.aspect_ratio.enum ?? P.aspect_ratio ?? ["16:9", "9:16", "1:1", "4:3", "3:4"];
-        let best = candidates[0], bestDiff = Infinity;
-        for (const c of candidates) {
-          if (c === "auto" || c === "adaptive") continue;
-          const [cw, ch] = c.split(":").map(Number);
-          const diff = Math.abs(cw / ch - ratio);
-          if (diff < bestDiff) { bestDiff = diff; best = c; }
-        }
-        p.aspect_ratio = best;
-        console.log(`📐 首帧图 ${w}x${h} → 自动匹配 aspect_ratio=${best}`);
-      }
-    } catch { console.error("⚠️ 首帧图尺寸读取失败，跳过 aspect 自动匹配"); }
-  }
-  const wantDur = arg("duration") ? Number(arg("duration")) : undefined;
-  if (wantDur !== undefined) {
-    const dEnum = P.duration;
-    if (Array.isArray(dEnum)) {
-      const asStr = String(wantDur);
-      const withS = `${wantDur}s`;
-      if (dEnum.includes(asStr)) p.duration = asStr;
-      else if (dEnum.includes(withS)) p.duration = withS;
-      else die(`--duration ${wantDur} 不在 ${alias} 枚举 ${JSON.stringify(dEnum)} 内`);
-    } else if (P.duration) p.duration = Math.round(wantDur);
-    else die(`--duration 传入但 ${alias} 的 duration 形态未登记（docs 状态禁止盲传）`);
-    if (channel.duration_max && p.duration > channel.duration_max) die(`--duration ${p.duration} 超过 ${alias} 上限 ${channel.duration_max}s（[live] 实测）`);
-  } else if (P.duration && schemaHas("duration")) {
-    p.duration = Math.round(modelDef.default_duration ?? 5); // 已登记 duration 字段才自动下发默认时长
-  }
-  if (hasFlag("no-audio")) {
-    const noAudioParam = P.generate_audio ? "generate_audio" : P.audio ? "audio" : null;
-    if (noAudioParam) p[noAudioParam] = false;
-    else die(`--no-audio 传入但 ${alias} 未登记音频开关字段（audio / generate_audio）`);
-  }
-  if (P.seed && arg("seed")) {
-    const s = Number(arg("seed"));
-    p.seed = Number.isInteger(s) ? s : die("--seed 必须是整数");
-  }
-  if (arg("negative") && P.negative_prompt) p.negative_prompt = arg("negative");
-  if (imagePath) {
-    if (!channel.image_endpoint) die(`模型 ${alias} 未登记图生视频端点`);
-    const mime = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" }[extname(resolve(imagePath)).toLowerCase()];
-    if (!mime) die("首帧图只支持 png/jpg/webp");
-    p[channel.image_param ?? "image_url"] = `data:${mime};base64,${readFileSync(resolve(imagePath)).toString("base64")}`;
-  }
-  if (lastImagePath) {
-    // [live 2026-10-13] 双帧：h3 系 i2v schema 的 end_image_url（可单独用=end-only）
-    if (!channel.image_endpoint) die(`模型 ${alias} 未登记图生视频端点（尾帧与首帧同走 i2v）`);
-    const mime = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" }[extname(resolve(lastImagePath)).toLowerCase()];
-    if (!mime) die("尾帧图只支持 png/jpg/webp");
-    p[channel.last_image_param ?? "end_image_url"] = `data:${mime};base64,${readFileSync(resolve(lastImagePath)).toString("base64")}`;
-  }
-  if (videoInputPath) {
-    if (!channel.edit_endpoint) die(`模型 ${alias} 未登记视频编辑端点`);
-    p[channel.edit_param ?? "video_url"] = `data:video/mp4;base64,${readFileSync(resolve(videoInputPath)).toString("base64")}`;
-  }
-  if (useEndpoint) {
-    // 扩展端点：input 槽位按注册表声明填充（prompt 恒定）
-    const slots = String(extraDef.input ?? "prompt");
-    if (slots.includes("video") && !videoInputPath) die(`--use ${useEndpoint} 需要 --video-input`);
-    if (slots.includes("image") && !imagePath) die(`--use ${useEndpoint} 需要 --image（或 --video-input 视语义）`);
-    if (slots.includes("audio") && !arg("audio")) die(`--use ${useEndpoint} 需要 --audio <音频文件>`);
-    if (slots.includes("audio")) p[extraDef.audio_param ?? "audio_url"] = `data:audio/mpeg;base64,${readFileSync(resolve(arg("audio"))).toString("base64")}`;
-  }
-  const advanced = arg("advanced-json") ? JSON.parse(readFileSync(resolve(arg("advanced-json")), "utf8")) : undefined;
-  // [live 2026-10-13] 实测翻车参数名定向提示（Hailuo 文档名 ≠ fal schema 名，会被静默忽略→退化纯文生视频）
-  if (advanced) {
-    const wrongNames = {
-      first_frame_image: "首帧改用 CLI --image <图>，或 advanced-json 里用 image_url",
-      last_frame_image: "尾帧改用 CLI --last-image <图>，或 advanced-json 里用 end_image_url",
-    };
-    for (const k of Object.keys(advanced)) {
-      if (wrongNames[k]) die(`--advanced-json 的 "${k}" 在 fal schema 中不存在，会被静默忽略。${wrongNames[k]}`);
+// ---------------- registry 访问 ----------------
+const MODELS = REG.video_models;
+function modelOf(alias) { const m = MODELS[alias]; if (!m) usageDie(`未知模型 "${alias}"，可选：${Object.keys(MODELS).join(', ')}`); return m; }
+function channelsOf(m) { return Object.keys(m.channels).filter((c) => m.channels[c].ops); }
+function opsOf(m, ch) { return Object.keys(m.channels[ch]?.ops ?? {}); }
+function planOp(a, m) {
+  let op = a.op;
+  if (!op) {
+    if (a.videos.length) op = opsOf(m, 'fal').includes('edit') ? 'edit' : ['ref'].find((x) => opsOf(m, 'fal').includes(x) || opsOf(m, 'replicate').includes(x)) ?? 'edit';
+    else if (a.images.length || a.last) {
+      if (a.last && a.provider && opsOf(m, a.provider).includes('flf')) op = 'flf';
+      else if (opsOf(m, 'fal').includes('i2v')) op = 'i2v';
+      else op = 'flf';
     }
+    else op = 't2v';
   }
-  const params = { ...p, ...advanced };
-  if (advanced) {
-    // [live 2026-10-13] 双帧参数必须路由到 i2v 端点：t2v worker 会静默忽略 image_url/end_image_url
-    // （S01 事故：参数名改对了但没传 --image → 仍走 text-to-video → 图片参数又被忽略）
-    const frameKeys = Object.keys(advanced).filter((k) => k === "image_url" || k === "end_image_url");
-    if (frameKeys.length && routedEndpoint !== channel.image_endpoint) {
-      die(`--advanced-json 含首/尾帧参数（${frameKeys.join(", ")}）但请求将路由到 ${routedEndpoint}，图片参数会被 fal 静默忽略。\n   正确用法：--image 首帧.png --last-image 尾帧.png（路由到 image-to-video 端点）`);
-    }
+  return op;
+}
+function candidatesFor(a, m, op) {
+  const chans = channelsOf(m);
+  if (a.provider) {
+    if (!m.channels[a.provider]?.ops?.[op]) usageDie(`模型 ${a.model} 的 ${a.provider} 通道没有操作 "${op}"（可用：${opsOf(m, a.provider).join(', ') || '无'}）`);
+    return [a.provider];
   }
-  // [live 2026-10-13] schema 逐键守门：未知键/枚举违反 → 硬错；required 缺失 → 警告（worker 对带默认值字段自动补全，硬拦会误杀）
-  if (!schemaProps) {
-    console.error(`⚠️ ${routedEndpoint} 无 schema 存档，本发跳过逐键校验——先 --dry-run 人工核对参数面`);
-  } else {
-    const unknown = Object.keys(params).filter((k) => !(k in schemaProps));
-    if (unknown.length) die(`请求体含 ${routedEndpoint} schema 中不存在的参数: ${unknown.join(", ")}（fal 会静默忽略→语义退化）\n   该端点全部参数: ${Object.keys(schemaProps).join(", ")}\n   权威清单: reference/endpoint-schemas.json`);
-    for (const [k, v] of Object.entries(params)) {
-      const def = schemaProps[k];
-      if (def?.enum && v != null && !def.enum.includes(v) && !def.enum.includes(String(v))) {
-        die(`参数 ${k}=${JSON.stringify(v)} 不在 ${routedEndpoint} 的枚举 ${JSON.stringify(def.enum)} 内`);
-      }
-    }
-    const entry = Object.values(SCHEMAS).find((e) => e.path === routedEndpoint);
-    const missing = (entry.required ?? []).filter((k) => !(k in params));
-    if (missing.length) console.error(`⚠️ schema 标记必填但未传: ${missing.join(", ")}（带默认值的字段 worker 会自动补全；若 422 按报错补传）`);
-  }
-  return { params, endpoint: routedEndpoint };
+  const preferred = m.pick?.default ?? REG.default_provider;
+  const primary = chans.includes(preferred) && m.channels[preferred].ops[op] ? preferred : chans.find((c) => m.channels[c].ops[op]);
+  if (!primary) usageDie(`模型 ${a.model} 没有任何通道支持操作 "${op}"（各通道操作：${chans.map((c) => `${c}: ${opsOf(m, c).join('/')}`).join('；')}）`);
+  const out = [primary];
+  if (a.fallback) for (const c of chans) if (c !== primary && m.channels[c].ops[op]) out.push(c);
+  return out;
 }
 
-// ---------- 成本估算（注册表价目；账面口径，实扣以 fal 控制台为准） ----------
-function estUsd() {
-  if (channel.price_per_second) {
-    const res = String(arg("resolution") ?? (Array.isArray(channel.params?.resolution) ? channel.params.resolution[0] : "720p"));
-    const noAudio = hasFlag("no-audio");
-    let rate = channel.price_per_second[`${res}_${noAudio ? "noaudio" : "audio"}`] ?? channel.price_per_second[res] ?? channel.price_per_second.standard;
-    if (rate == null) rate = Math.min(...Object.values(channel.price_per_second));
-    return Math.round(rate * Number(arg("duration") ?? modelDef.default_duration) * 1000) / 1000;
+// ---------------- 校验工具 ----------------
+function suggest(key, keys) {
+  let best = null, bd = Infinity;
+  for (const k of keys) { const d = lev(key, k); if (d < bd) { bd = d; best = k; } }
+  return bd <= Math.max(2, Math.floor(key.length / 3)) ? best : null;
+}
+function lev(a, b) { const m = a.length, n = b.length; const dp = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) dp[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1] + (a[i-1]===b[j-1]?0:1)); return dp[m][n]; }
+function typeOk(sp, v) { if (!sp.type) return true; if (sp.type === 'integer') return Number.isInteger(Number(v)) && String(v).trim() !== ''; if (sp.type === 'number') return Number.isFinite(Number(v)); if (sp.type === 'boolean') return typeof v === 'boolean'; return true; }
+function enumHit(sp, v) { if (!sp.enum) return v; const hit = sp.enum.find((e) => String(e).toLowerCase() === String(v).toLowerCase()); return hit === undefined ? null : hit; }
+
+// ---------------- 构建计划 ----------------
+function fileEntry(p, kinds) {
+  const mime = MIME[extname(resolve(p)).toLowerCase()];
+  if (!mime || !kinds.some((k) => mime.startsWith(k))) usageDie(`不支持的输入文件 ${p}（需要 ${kinds.join('/')}）`);
+  const buf = readFileSync(resolve(p));
+  return { uri: `data:${mime};base64,${buf.toString('base64')}`, path: resolve(p), mime, size: buf.length };
+}
+async function buildPlan({ a, model, channel, op }) {
+  const chCfg = model.channels[channel];
+  const opCfg = chCfg.ops[op];
+  if (!opCfg) usageDie(`通道 ${channel} 无操作 ${op}`);
+  const spec = opCfg.params ?? {};
+  const label = `${channel}:${op} (${opCfg.path ?? opCfg.slug})`;
+  const body = {};
+  const inputs = opCfg.inputs ?? {};
+
+  // 输入：prompt
+  if (inputs.prompt) {
+    if (!a.prompt && !a.resume) usageDie('缺少 --prompt');
+    body[inputs.prompt.field] = a.prompt;
+  } else if (a.prompt && 'prompt' in spec) body.prompt = a.prompt;
+
+  // 输入：首帧 / 尾帧 / 视频 / 音频 / 参考图
+  if (inputs.images && a.images.length) body[inputs.images.field] = inputs.images.list ? a.images.map((p) => fileEntry(p, ['image/']).uri) : fileEntry(a.images[0], ['image/']).uri;
+  if (a.last) {
+    if (!inputs.last) usageDie(`操作 ${op} 不接受 --last-image；该模型可选操作：${opsOf(model, channel).join(', ')}（尾帧请用 --op flf）`);
+    body[inputs.last.field] = fileEntry(a.last, ['image/']).uri;
   }
-  if (channel.price_per_video) return channel.price_per_video[String(arg("duration") ?? modelDef.default_duration)] ?? Math.min(...Object.values(channel.price_per_video));
+  if (inputs.video && a.videos.length) body[inputs.video.field] = inputs.video.list ? a.videos.map((p) => fileEntry(p, ['video/']).uri) : fileEntry(a.videos[0], ['video/']).uri;
+  if (inputs.audio && a.audios.length) body[inputs.audio.field] = inputs.audio.list ? a.audios.map((p) => fileEntry(p, ['audio/']).uri) : fileEntry(a.audios[0], ['audio/']).uri;
+  if (inputs.refImages && a.images.length && !inputs.images) body[inputs.refImages.field] = a.images.map((p) => fileEntry(p, ['image/']).uri);
+  // 槽位必填
+  for (const [slot, def] of Object.entries(inputs)) {
+    if (!def?.required) continue;
+    const provided = slot === 'images' ? a.images.length : slot === 'last' ? !!a.last : slot === 'video' ? a.videos.length : slot === 'audio' ? a.audios.length : slot === 'refImages' ? a.images.length : true;
+    if (!provided) usageDie(`操作 ${op} 需要输入 ${slot}（${def.field}）`);
+  }
+
+  // 参数
+  const p = { ...a.params };
+  const has = (k) => k in spec;
+  const setCanonical = (key, value, flagName) => {
+    if (!has(key)) return false;
+    const hit = enumHit(spec[key], value);
+    if (hit === null) die(`参数 ${key}=${JSON.stringify(value)} 不在 ${label} 的枚举 ${JSON.stringify(spec[key].enum)} 内（--${flagName}）`);
+    p[key] = hit; return true;
+  };
+  // 分辨率：未给时取最便宜（注册表枚举第一档），并显式下发避免 worker 默认高档
+  if (a.resolution) { if (!has('resolution')) usageDie(`该端点无 resolution 参数（可用：${Object.keys(spec).join(', ')})`); p.resolution = enumHit(spec.resolution, a.resolution) ?? die(`--resolution ${a.resolution} 不在 ${JSON.stringify(spec.resolution.enum)} 内`); }
+  else if (Array.isArray(spec.resolution?.enum)) p.resolution = spec.resolution.enum[0];
+  // 画幅
+  if (a.aspect) {
+    const key = has('aspect_ratio') ? 'aspect_ratio' : has('ratio') ? 'ratio' : null;
+    if (!key) usageDie('该端点无画幅参数');
+    setCanonical(key, a.aspect, 'aspect');
+  } else if (Array.isArray(spec.aspect_ratio?.enum) && spec.aspect_ratio.enum.includes('16:9')) p.aspect_ratio = '16:9';
+  else if (Array.isArray(spec.ratio?.enum) && spec.ratio.enum.includes('16:9')) p.ratio = '16:9';
+  // 时长：按通道形态转换
+  const durSpec = spec.duration;
+  if (a.duration != null) {
+    if (!durSpec) usageDie('该端点无 duration 参数');
+    p.duration = coerceDuration(durSpec, a.duration, label);
+  } else if (durSpec) {
+    const d = opCfg.constraints?.duration ?? model.default_duration ?? 5;
+    p.duration = coerceDuration(durSpec, d, label);
+  }
+  // 种子
+  if (a.seed != null) { if (!has('seed')) usageDie('该端点无 seed 参数'); p.seed = a.seed; }
+  // 音频
+  if (a.noAudio) {
+    if (has('generate_audio')) p.generate_audio = false;
+    else if (has('audio')) p.audio = false;
+    else usageDie(`该端点无音频开关（可用：${Object.keys(spec).join(', ')})`);
+  }
+  // 约束（如 Replicate seedance25 编辑必须 aspect adaptive / duration -1）
+  for (const [k, v] of Object.entries(opCfg.constraints ?? {})) {
+    if (k === 'duration') { if (a.given.has('duration') && a.duration !== v) console.error(`⚠️ 该操作要求 duration=${v}（已按约束下发）`); p.duration = coerceDuration(durSpec, v, label); }
+    else if (k === 'aspect_ratio') p.aspect_ratio = v;
+  }
+  // --advanced-json
+  if (a.advanced) Object.assign(p, JSON.parse(readFileSync(resolve(a.advanced), 'utf8')));
+  for (const [k, v] of Object.entries(body)) {
+    if (typeof v === 'string' && v.startsWith('data:') && v.length > 8 * 1024 * 1024) console.error(`⚠️ 输入 ${k} 的 data URI 约 ${(v.length / 1048576).toFixed(1)}MB——超大文件请改用公网 URL（fal/Replicate 都更稳）`);
+  }
+
+  // 校验
+  const keys = Object.keys(spec);
+  for (const k of Object.keys(p)) {
+    if (!has(k)) { if (a.allowUnknown) { console.error(`⚠️ ${k} 不在规格里（已放行）`); continue; } const s = suggest(k, keys); die(`参数 ${k} 不在 ${label} 的参数表里${s ? `（是不是想写 ${s}？）` : ''}\n   可用参数: ${keys.join(', ')}`); }
+    if (spec[k].enum && enumHit(spec[k], p[k]) === null) die(`参数 ${k}=${JSON.stringify(p[k])} 不在 ${JSON.stringify(spec[k].enum)} 内（${label}）`);
+    if (!typeOk(spec[k], p[k])) die(`参数 ${k} 类型应为 ${spec[k].type}`);
+  }
+  const missing = keys.filter((k) => spec[k].required && spec[k].default === undefined && !(k in p));
+  if (missing.length) die(`缺少必填参数: ${missing.join(', ')}（${label}；用 --param k=v 传）`);
+  // 提示 proc 默认：与价格相关，打印时说明
+  const est = estimate(chCfg, p, op, model, a.n, { ...body, ...p });
+  return { channel, op, opCfg, endpoint: opCfg.path ?? opCfg.slug, official: opCfg.official, version: opCfg.version, body: { ...body, ...p }, params: p, est, label };
+}
+function coerceDuration(spec, seconds, label) {
+  if (!spec) return seconds;
+  if (Array.isArray(spec.enum)) {
+    const s = String(seconds);
+    if (spec.enum.includes(s)) return s;
+    if (spec.enum.includes(`${seconds}s`)) return `${seconds}s`;
+    if (spec.enum.includes(seconds)) return seconds;
+    die(`--duration ${seconds} 不在 ${label} 的时长枚举 ${JSON.stringify(spec.enum)} 内`);
+  }
+  if (spec.type === 'integer') return Math.round(seconds);
+  return seconds; // int/float/无类型
+}
+function matchVal(c, v) { return String(c).toLowerCase() === String(v ?? '').toLowerCase(); }
+function estimate(chCfg, params, op, model, n, fullBody = params) {
+  const price = chCfg.price; if (!price) return null;
+  const rawDur = Number(params.duration ?? model.default_duration ?? 5);
+  const dur = Number.isFinite(rawDur) && rawDur > 0 ? rawDur : Number(model.default_duration ?? 5);
+  const videoIn = !!(chCfg.ops[op].inputs?.video && fullBody[chCfg.ops[op].inputs.video.field] !== undefined);
+  let usd = null, best = -1;
+  for (const tier of price.tiers ?? []) {
+    const crit = tier.criteria ?? {}; const ks = Object.keys(crit);
+    const eff = (k) => k === 'video_in' ? videoIn : (params[k] ?? chCfg.ops[op].params?.[k]?.default);
+    if (ks.every((k) => matchVal(crit[k], eff(k)))) { if (ks.length > best) { usd = tier.usd; best = ks.length; } }
+  }
+  if (usd == null) usd = Math.min(...(price.tiers ?? []).map((t) => t.usd ?? 0));
+  return Math.round(usd * dur * n * 1000) / 1000;
+}
+
+// ---------------- 鉴权 / provider ----------------
+function resolveKey(channel) {
+  const cfg = REG.providers[channel] ?? {};
+  const names = Array.isArray(cfg.auth_env) ? cfg.auth_env : [cfg.auth_env].filter(Boolean);
+  for (const n of names) if (process.env[n]) return process.env[n];
+  if (cfg.auth_file) { const f = join(SKILL, cfg.auth_file); if (existsSync(f)) { const t = readFileSync(f, 'utf8').trim(); if (t) return t; } }
   return null;
 }
+function loadProvider(channel) { const file = { fal: 'fal-video', replicate: 'replicate-video' }[channel] ?? channel; return import(new URL(`../providers/${file}.mjs`, import.meta.url)); }
+function authText(channel) { const c = REG.providers[channel] ?? {}; const n = Array.isArray(c.auth_env) ? c.auth_env.join(' / ') : c.auth_env; return n + (c.auth_file ? `（或 ${c.auth_file}）` : ''); }
 
-// ---------- 下载与校验 ----------
-function probeVideo(file) {
-  try {
-    const out = execFileSync("ffprobe", ["-v", "error", "-print_format", "json", "-show_format", "-show_streams", file], { encoding: "utf8" });
-    const j = JSON.parse(out);
-    return {
-      duration_s: Number(j.format?.duration) || undefined,
-      width: j.streams?.find((s) => s.codec_type === "video")?.width,
-      height: j.streams?.find((s) => s.codec_type === "video")?.height,
-      has_audio: !!j.streams?.some((s) => s.codec_type === "audio"),
-    };
-  } catch { return {}; }
+function budgetBlocked(est) {
+  if (!est) return null;
+  const conf = existsSync(BUDGET) ? JSON.parse(readFileSync(BUDGET, 'utf8')) : null;
+  if (!conf?.monthly_usd) return null;
+  let spent = 0;
+  if (existsSync(LOG)) { const now = new Date(); spent = readFileSync(LOG, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((e) => e && e.purpose === 'video' && e.channel === 'fal' && ((d) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth())(new Date(e.ts))).reduce((s, e) => s + (e.est_usd ?? 0), 0); }
+  return spent + est > conf.monthly_usd ? { spent, limit: conf.monthly_usd } : null;
 }
 
-// ---------- 主流程 ----------
-const provider = await import(`../providers/${providerName === "fal" ? "fal-video" : providerName + "-video"}.mjs`);
-const onLog = (m) => console.log(`  ${m}`);
-const started = Date.now();
+// ---------------- 下载 / 校验 / 记账 ----------------
+function probeVideo(file) { try { const j = JSON.parse(execFileSync('ffprobe', ['-v','error','-print_format','json','-show_format','-show_streams', file], { encoding: 'utf8' })); return { duration_s: Number(j.format?.duration) || undefined, width: j.streams?.find((s) => s.codec_type === 'video')?.width, height: j.streams?.find((s) => s.codec_type === 'video')?.height, has_audio: !!j.streams?.some((s) => s.codec_type === 'audio') }; } catch { return {}; } }
 
-try {
-  let result;
-  let plan = null; // { endpoint, params } — 本发的完整请求计划（校验产物，meta/账本共用）
-  if (resumeId) {
-    console.log(`♻️ 重取 fal request ${resumeId}`);
-    result = await provider.resume({ request_id: resumeId, endpoint: channel.endpoint, apiKey });
-  } else {
-    const est = estUsd();
-    if (est != null) console.log(`💳 本发估算 $${est.toFixed(2)}（账面口径，实扣以 fal 控制台为准）`);
-    plan = buildParams(); // 全量校验 + schema 逐键守门
-    if (dryRun) {
-      console.log(`🧪 DRY RUN — 校验通过，未提交。请求计划:`);
-      console.log(JSON.stringify({ endpoint: plan.endpoint, params: plan.params, est_usd: est }, null, 1));
-      process.exit(0);
-    }
-    budgetCheck(est ?? 0);
-    console.log(`📤 ${plan.endpoint} ← [${Object.keys(plan.params).join(", ")}]`);
-    result = await provider.generate({ endpoint: plan.endpoint, params: plan.params, apiKey, onLog });
+// ---------------- 输出 ----------------
+function printPlan(p, a) {
+  ok(`📤 ${p.channel}:${p.op} → ${p.endpoint}`);
+  ok(`   参数: ${Object.keys(p.body).join(', ')}`);
+  if (p.est != null) ok(`💳 本发估算 $${p.est.toFixed(3)}（账面口径；实扣以控制台为准）`);
+  if (a.dryRun) ok('🧪 DRY RUN 请求体:\n' + JSON.stringify({ channel: p.channel, op: p.op, endpoint: p.endpoint, params: p.body }, (k, v) => (typeof v === 'string' && v.startsWith('data:') ? v.slice(0, 40) + `…(${v.length}b)` : v), 1));
+}
+function printHelp() {
+  const lines = [];
+  for (const [alias, m] of Object.entries(MODELS)) lines.push(`  ${alias.padEnd(15)} ${channelsOf(m).map((c) => `${c}:${opsOf(m, c).join('/')}`).join('  ')}`);
+  console.log(`video-forge gen-video v2 — 多通道视频生成
+
+模型（通道:操作）:
+${lines.join('\n')}
+
+必选:
+  --model <alias>
+  --prompt "<文本>"            画面描述（无 prompt 字段的操作除外，如 draft-complete）
+
+输入:
+  --image <path>               首帧/参考图（可重复）
+  --last-image <path>          尾帧（自动选 flf/i2v）
+  --video-input <path>         参考视频（可重复；自动选 edit/ref 操作）
+  --audio <path>               参考音频（可重复）
+
+参数（按端点自动路由，不支持会报错并列出可用参数）:
+  --resolution <档>  --aspect <比例>  --duration <秒>  --seed N  --no-audio
+  --param k=v（可重复；键名用 --list 查）  --advanced-json <文件>
+  --op <操作>（默认 t2v/i2v/edit/flf 自动推导；扩展端点用 --op extend/relight/...）
+
+通道:
+  --provider fal|replicate（默认 fal；提交阶段失败可 --fallback 切通道）
+  --no-fallback
+
+其他:
+  --dry-run        只组装+校验+估价，不提交、不需要 key
+  --list           机器可读目录
+  --report         账本报表
+  --resume <id>    重取任务（fal request_id / replicate prediction_id）
+  --force          忽略本地月预算拦截
+
+鉴权: ${Object.entries(REG.providers).filter(([k,v]) => k==='fal'||k==='replicate').map(([k,v]) => `${k} → ${Array.isArray(v.auth_env)?v.auth_env.join('/'):v.auth_env}`).join('；')}`);
+}
+function printCatalog() {
+  const out = Object.fromEntries(Object.entries(MODELS).map(([alias, m]) => [alias, {
+    vendor: m.vendor, model: m.model, best_for: m.best_for, default_duration: m.default_duration,
+    channels: Object.fromEntries(Object.entries(m.channels).map(([ch, c]) => [ch, c.ops ? {
+      priority: c.priority, price: c.price, version: c.version ?? null,
+      ops: Object.fromEntries(Object.entries(c.ops).map(([op, oc]) => [op, { endpoint: oc.path ?? oc.slug, official: oc.official ?? null, inputs: oc.inputs, params: oc.params, constraints: oc.constraints }])),
+    } : { unavailable: c.unavailable }])),
+  }]));
+  console.log(JSON.stringify({ generated_from: 'models.json', default_provider: REG.default_provider, howto: 'params[*].enum 是合法值；required 且无 default 的必须用 --param 传。参数名=通道字段名。', models: out }, null, 1));
+}
+
+// ---------------- 主流程 ----------------
+const a = parseArgs();
+if (a.help) { printHelp(); process.exit(0); }
+if (a.list) { printCatalog(); process.exit(0); }
+if (a.report) { execFileSync(process.execPath, [join(HERE, 'budget.mjs')], { stdio: 'inherit' }); process.exit(0); }
+
+async function main() {
+  const model = modelOf(a.model);
+  const op = planOp(a, model);
+  const candidates = candidatesFor(a, model, op);
+  if (a.resume) {
+    const channel = a.provider ?? candidates[0];
+    const opCfg = model.channels[channel].ops[op];
+    const key = resolveKey(channel); if (!key) die(`缺少鉴权：${authText(channel)}`);
+    const provider = await loadProvider(channel);
+    const result = channel === 'fal'
+      ? await provider.resume({ request_id: a.resume, endpoint: opCfg.path, apiKey: key, onLog: (m) => console.log('  ' + m) })
+      : await provider.resume({ prediction_id: a.resume, apiKey: key, onLog: (m) => console.log('  ' + m) });
+    return finish(result, { channel, op, opCfg, endpoint: opCfg.path ?? opCfg.slug, body: {}, params: {}, est: 0 }, a, Date.now());
   }
 
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-  const outDir = resolve(arg("out") || `video-output/${stamp}-${alias}`);
+  const primaryPlan = await buildPlan({ a, model, channel: candidates[0], op });
+  const blocked = budgetBlocked(primaryPlan.est);
+  if (blocked && !a.force) die(`[BLOCKED:BUDGET] ⛔ 本月已花 $${blocked.spent.toFixed(2)} / $${blocked.limit}，这一发估算 $${primaryPlan.est.toFixed(2)} 会超预算——继续须用户明示同意（或 --force）`);
+  if (a.dryRun) { printPlan(primaryPlan, a); return; }
+
+  const started = Date.now();
+  let plan = primaryPlan, result = null, lastErr = null;
+  for (let i = 0; i < candidates.length; i++) {
+    const ch = candidates[i];
+    try {
+      plan = ch === candidates[0] ? primaryPlan : await buildPlan({ a, model, channel: ch, op });
+      const key = resolveKey(ch);
+      if (!key) { const e = new Error(`缺少鉴权：${authText(ch)}`); e.phase = 'submit'; e.retryable = true; e.status = 401; throw e; }
+      printPlan(plan, a);
+      const provider = await loadProvider(ch);
+      result = ch === 'fal'
+        ? await provider.generate({ endpoint: plan.endpoint, params: plan.body, apiKey: key, onLog: (m) => console.log('  ' + m) })
+        : await provider.generate({ slug: plan.endpoint, official: plan.official, version: plan.version, input: plan.body, apiKey: key, onLog: (m) => console.log('  ' + m) });
+      if (result && !result.task_id) result.task_id = result.prediction_id;
+      lastErr = null; break;
+    } catch (e) {
+      lastErr = e;
+      if (a.fallback && e.retryable && i < candidates.length - 1) { console.error(`⚠️ ${ch} 提交失败（${e.status ?? '?'}）：${String(e.message).split('\n')[0]} → 切换通道 ${candidates[i + 1]}`); continue; }
+      break;
+    }
+  }
+  if (!result) die(`生成失败（${plan.channel}:${plan.op}）：\n${lastErr?.message ?? '未知错误'}`);
+  await finish(result, plan, a, started);
+}
+
+async function finish(result, plan, a, started) {
+  const startedAt = started || Date.now();
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const outDir = resolve(a.out || `video-output/${stamp}-${a.model}`);
   mkdirSync(outDir, { recursive: true });
-  const dest = join(outDir, "video.mp4");
-  // [live 2026-10-11] v3b.fal.media CDN 有周期性 SSL 抖动（10-120s 自愈）——下载重试 3 次
+  const dest = join(outDir, 'video.mp4');
   let buf = null;
   for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      const r = await fetch(result.video_url, { signal: AbortSignal.timeout(180000) });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      buf = Buffer.from(await r.arrayBuffer());
-      break;
-    } catch (e) {
-      if (attempt >= 3) die(`视频下载连续失败 3 次：${e.message}（产物仍在 CDN，稍后 --resume ${result.task_id} 重取）`);
-      console.log(`⚠️ 下载瞬时错误（${attempt}/3）: ${e.message}，10s 后重试`);
-      await new Promise((r2) => setTimeout(r2, 10000));
-    }
+    try { const r = await fetch(result.video_url, { signal: AbortSignal.timeout(180000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); buf = Buffer.from(await r.arrayBuffer()); break; }
+    catch (e) { if (attempt >= 3) die(`视频下载连续失败 3 次：${e.message}（Replicate 输出 1 小时后失效，请尽快重试）`); console.log(`⚠️ 下载瞬时错误（${attempt}/3）: ${e.message}`); await new Promise((r2) => setTimeout(r2, 10000)); }
   }
-  if (buf.length < 100 * 1024) console.error(`⚠️ 仅 ${(buf.length / 1024).toFixed(0)}KB，疑似残片，请人工确认`);
   writeFileSync(dest, buf);
   const probe = probeVideo(dest);
-  console.log(`💾 ${dest}（${(buf.length / 1024 / 1024).toFixed(1)}MB${probe.duration_s ? `，${probe.duration_s.toFixed(1)}s` : ""}${probe.width ? `，${probe.width}x${probe.height}` : ""}${probe.has_audio ? "，含音轨" : "，无音轨"}）`);
-
-  writeFileSync(join(outDir, "meta.json"), JSON.stringify({
-    skill: "video-forge", channel: providerName, model_alias: alias,
-    endpoint: plan ? plan.endpoint : channel.endpoint,
-    task_id: result.task_id, requested: plan ? plan.params : undefined,
-    video_url: result.video_url, file: dest, bytes: buf.length, probe,
-    finished_at: new Date().toISOString(), raw: result.raw,
-  }, null, 2));
-
-  const entry = {
-    ts: new Date().toISOString(), skill: "video-forge", purpose: "video", channel: providerName,
-    model: alias, task_id: result.task_id, est_usd: resumeId ? 0 : estUsd(), seconds: Math.round((Date.now() - started) / 1000),
-    endpoint: plan ? plan.endpoint : channel.endpoint, param_keys: plan ? Object.keys(plan.params) : undefined,
-    video_seconds: probe.duration_s ?? null, resolution: probe.width ? `${probe.width}x${probe.height}` : null,
-    prompt: (prompt ?? "").slice(0, 80), out_dir: outDir,
-  };
-  if (existsSync(LOG) && !readFileSync(LOG, "utf8").endsWith("\n")) {
-    const c = readFileSync(LOG, "utf8"); writeFileSync(LOG, c.replace(/\n?$/, "\n"));
-  }
-  const { appendFileSync } = await import("node:fs");
-  appendFileSync(LOG, JSON.stringify(entry) + "\n");
-
-  console.log(`\n✅ 成片就绪（${entry.seconds}s 墙钟）→ ${outDir}`);
-  console.log(`📒 记账：${providerName}/${alias}${entry.est_usd ? ` · 估算 $${entry.est_usd.toFixed(2)}` : ""} · 报表：node ${join(HERE, "budget.mjs")}`);
-} catch (e) {
-  const msg = String(e?.message ?? e);
-  die(/\b(401|403)\b/.test(msg) && !e?.validation
-    ? `${msg}\n   鉴权/权限被拒：确认 ${authEnvNames.join(" 或 ")} 有效，fal 余额与账单见 https://fal.ai/dashboard/billing`
-    : msg);
+  console.log(`✅ 成片 ${plan.channel}:${plan.op} → ${dest}（${(buf.length / 1048576).toFixed(1)}MB${probe.duration_s ? `，${probe.duration_s.toFixed(1)}s` : ''}${probe.width ? `，${probe.width}x${probe.height}` : ''}${probe.has_audio ? '，含音轨' : '，无音轨'}）`);
+  writeFileSync(join(outDir, 'meta.json'), JSON.stringify({ skill: 'video-forge', channel: plan.channel, op: plan.op, endpoint: plan.endpoint, task_id: result.task_id, requested: plan.body, video_url: result.video_url, file: dest, bytes: buf.length, probe, finished_at: new Date().toISOString() }, null, 2));
+  appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), skill: 'video-forge', purpose: 'video', channel: plan.channel, model: a.model, op: plan.op, task_id: result.task_id, est_usd: a.resume ? 0 : plan.est ?? 0, seconds: Math.round((Date.now() - startedAt) / 1000), endpoint: plan.endpoint, param_keys: Object.keys(plan.body), video_seconds: probe.duration_s ?? null, resolution: probe.width ? `${probe.width}x${probe.height}` : null, prompt: (a.prompt ?? '').slice(0, 80), out_dir: outDir }) + '\n');
+  console.log(`📒 记账：${plan.channel}/${a.model}${plan.est ? ` · 估算 $${plan.est.toFixed(2)}` : ''} · 报表：node scripts/budget.mjs`);
 }
+
+main().catch((e) => { console.error(`❌ ${String(e?.message ?? e)}`); process.exit(3); });
