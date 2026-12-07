@@ -268,7 +268,11 @@ function probeVideo(file) { try { const j = JSON.parse(execFileSync('ffprobe', [
 function printPlan(p, a) {
   ok(`📤 ${p.channel}:${p.op} → ${p.endpoint}`);
   ok(`   参数: ${Object.keys(p.body).join(', ')}`);
-  if (p.est != null) ok(`💳 本发估算 $${p.est.toFixed(3)}（账面口径；实扣以控制台为准）`);
+  if (p.est != null) {
+    const pr = p.chCfg?.price ?? {};
+    const warn = pr.confidence === 'low' ? ` · ⚠️ 价格待校准（${pr.note ?? ''}）` : '';
+    ok(`💳 本发估算 $${p.est.toFixed(3)}（账面口径；实扣以控制台为准）${warn}`);
+  }
   if (a.dryRun) ok('🧪 DRY RUN 请求体:\n' + JSON.stringify({ channel: p.channel, op: p.op, endpoint: p.endpoint, params: p.body }, (k, v) => (typeof v === 'string' && v.startsWith('data:') ? v.slice(0, 40) + `…(${v.length}b)` : v), 1));
 }
 function printHelp() {

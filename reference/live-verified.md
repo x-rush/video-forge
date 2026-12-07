@@ -25,3 +25,12 @@
 - fal H3 促销价（40% off）2026-10-15 已到期，`models.json` 中 `$0.015/$0.024/$0.048` **待按控制台校准**（实际可能约为标价的 1.6–1.7 倍）。
 - Replicate 价格来自公开模型页 `billingConfig`（2026-11-26 采集），见 `reference/replicate-schemas.json`。
 - 视频两次调用账面合计 **≈$0.44**（含一次失败已扣费并补记）。
+
+## 追加：schema / 价格校准（2026-12-07，无新增调用）
+
+- 新增 `scripts/harvest-fal.mjs`（免 token）：38/38 个 fal 端点全部重新采集成功，参数描述完整；`sync-registry.mjs` 已同步参数/required/schema 状态；`harvest-fal --check` 实测"无漂移"。
+- 价格按目录文本校准（促销均按到期日反推全价）：
+  - `h3-max` 全价 $0.05/$0.08/$0.16（480P/768P/1080P）；`h3-max-turbo` 全价 $0.025/$0.04/$0.08
+  - `h3` $0.05/$0.06/$0.13/$0.16（480p/768p/2K/4K）；wan30 $0.05/$0.10/$0.20；seedance25 $0.2205/$0.473/$1.164（+4K $1.84 仅在支持 4K 的端点）
+  - `omni-flash`（v1）token 计费 → `confidence=low`；`seedance20` 480p 为 token 计费（仅 720p/1080p 有秒价）
+- 价格档已带 `verified_at/source/confidence`；CLI 估价对 `confidence=low` 打 ⚠️。

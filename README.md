@@ -61,6 +61,8 @@ video-forge/
     ├── gen-video.mjs            # 视频 CLI
     ├── gen-tts.mjs / assemble.mjs / inspect.mjs / gen-srt.mjs / budget.mjs
     ├── harvest-replicate.mjs    # Replicate 采集/漂移检查
+    node scripts/harvest-fal.mjs --check                        # fal schema/价格漂移检查（免 token）
+    node scripts/sync-registry.mjs                             # 采集结果同步回 registry
     ├── gen-params-doc.mjs       # registry → params.md
     └── verify.mjs               # 离线校验矩阵
 ```
