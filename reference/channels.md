@@ -73,4 +73,10 @@
   - omni v1（token 计费）→ `confidence=low`（保留历史估算并标注）
   - 促销已按到期日期反推全价（h3-max/turbo）
 - **漂移监控**：`node scripts/harvest-fal.mjs --check` 对比 path/required/参数集/价格文本；`node scripts/harvest-replicate.mjs --check reference/replicate-schemas.json` 对比 Replicate。
-- **Replicate 错误码**：公开 OpenAPI 记录 400/404/413/500，429 见限流文档；402 未文档化。failover 只切 401/403/404/429/5xx/网络超时（submit 阶段），**413 不切**（改用 `--upload`/URL）。
+- **Replicate 错误码**：公开 OpenAPI 记录 400/404/413/500，429 见限流文档；402 未文档化但按余额不足处理。failover 只切 401/402/403/404/429/5xx/网络超时（submit 阶段），**413 不切**（改用 `--upload`/URL）。
+- **failover 真实演练（可选，约 $0.14–0.175）**：
+  ```bash
+  FAL_KEY=bogus REPLICATE_API_TOKEN=r8_xxx node scripts/gen-video.mjs \
+    --model wan30 --provider replicate --prompt "drill" --resolution 480p --duration 4 --out /tmp/drill
+  ```
+  预期：首选 fal 401 → 自动切 Replicate 成功，账本 `fallback_from=fal`。

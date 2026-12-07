@@ -34,3 +34,8 @@
   - `h3` $0.05/$0.06/$0.13/$0.16（480p/768p/2K/4K）；wan30 $0.05/$0.10/$0.20；seedance25 $0.2205/$0.473/$1.164（+4K $1.84 仅在支持 4K 的端点）
   - `omni-flash`（v1）token 计费 → `confidence=low`；`seedance20` 480p 为 token 计费（仅 720p/1080p 有秒价）
 - 价格档已带 `verified_at/source/confidence`；CLI 估价对 `confidence=low` 打 ⚠️。
+
+## 追加：failover 说明（2026-12-07）
+
+- image-forge 已用"无效 FAL_KEY + 有效 Replicate"完成真实演练（$0.02，自动切换成功）。
+- video-forge 使用同一失败判定（submit 阶段 401/402/403/404/429/5xx/无 key 才切换；持有 request_id/prediction id 后只 `--resume`），已离线单测；如需真实演练，命令见 channels.md，成本约 $0.14–0.175（wan30 480p×4–5s）。
