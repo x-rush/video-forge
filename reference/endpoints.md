@@ -73,7 +73,7 @@
 
 ## 扩展端点全目录 [live 探测 2026-10-11]
 
-> 全部端点已 422 探测必填字段（空 body → worker 校验错误，零扣费）。CLI：`--use <name>`（输入槽位按注册表 `input` 声明强制校验；长尾参数 `--advanced-json`）。
+> 全部端点已 422 探测必填字段（空 body → worker 校验错误，零扣费）。CLI：`--op <name>`（旧 `--use` 兼容）；输入槽位与必填参数由 registry v2 的 `inputs`/`params` 强制校验；长尾参数 `--param k=v` / `--advanced-json`。
 
 | 端点 | 必填/槽位 | 备注 |
 |---|---|---|

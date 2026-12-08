@@ -14,6 +14,7 @@
  *  - 输出形态各模型不一，防御式解析 video.url / video_url / videos[].url / url
  */
 const safeJson = (t) => { try { return JSON.parse(t); } catch { return null; } };
+const httpError = (msg, status, phase) => { const e = new Error(msg); e.status = status; e.phase = phase; e.retryable = phase === 'submit'; return e; };
 
 function readableError(head, j, text) {
   const d = j?.detail;
@@ -37,7 +38,8 @@ async function fetchResult(response_url, apiKey) {
   const rr = await fetch(response_url, { headers: { Authorization: `Key ${apiKey}` }, signal: AbortSignal.timeout(30000) });
   const rt = await rr.text();
   if (!rr.ok) {
-    const e = new Error(readableError(`fal 任务失败 HTTP ${rr.status}`, safeJson(rt), rt));
+    const e = httpError(readableError(`fal 任务失败 HTTP ${rr.status}`, safeJson(rt), rt), rr.status, 'poll');
+    e.retryable = false; // 已有 request_id：失败不可切通道，只能 resume
     if (rr.status === 422) e.validation = true; // worker 校验拒绝（未扣费）
     throw e;
   }
@@ -54,7 +56,7 @@ export async function generate({ endpoint, params, apiKey, onLog = () => {}, tim
   const text = await res.text();
   const submit = safeJson(text);
   if (!res.ok) {
-    const e = new Error(readableError(`fal 提交 HTTP ${res.status}`, submit, text));
+    const e = httpError(readableError(`fal 提交 HTTP ${res.status}`, submit, text), res.status, 'submit');
     if (res.status === 401) e.auth = true;
     throw e;
   }
@@ -74,7 +76,7 @@ export async function generate({ endpoint, params, apiKey, onLog = () => {}, tim
         break;
       } catch (e) {
         // 瞬时网络抖动重试（2026-10-10 实测：90s 长轮询中一次 fetch failed 差点弄丢已付费任务）
-        if (attempt >= 3) throw new Error(`轮询连续失败 3 次：${e.message}（request_id=${request_id}，稍后 --resume ${request_id} 重取）`);
+        if (attempt >= 3) { const ee = httpError(`轮询连续失败 3 次：${e.message}（request_id=${request_id}，稍后 --resume ${request_id} 重取）`, 0, 'poll'); ee.retryable = false; throw ee; }
         onLog(`⚠️ 轮询瞬时错误（${attempt}/3）: ${e.message}，5s 后重试`);
         await new Promise((r2) => setTimeout(r2, 5000));
       }
@@ -83,7 +85,7 @@ export async function generate({ endpoint, params, apiKey, onLog = () => {}, tim
     onLog(`… ${st.status}${st.queue_position != null ? `（队列第 ${st.queue_position} 位）` : ""}`);
   }
   if (!st || st.status !== "COMPLETED") {
-    throw new Error(`轮询超时（${timeoutMs / 1000}s）：request_id=${request_id}，可稍后 --resume ${request_id} 重取`);
+    const e = httpError(`轮询超时（${timeoutMs / 1000}s）：request_id=${request_id}，可稍后 --resume ${request_id} 重取`, 0, 'poll'); e.retryable = false; throw e;
   }
   const { video_url, raw } = await fetchResult(response_url, apiKey);
   return { task_id: request_id, video_url, raw };
