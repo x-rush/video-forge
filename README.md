@@ -70,6 +70,10 @@ video-forge/
     └── verify.mjs               # 离线校验矩阵
 ```
 
+## 示例
+
+`examples/` 是真实运行记录（命令 + 实测墙钟/规格/估价 + 抽帧缩略图）：fal i2v 26s、Replicate t2v 103s、ASR 6.2s 出 2 条字幕。
+
 ## 校验
 
 ```bash
