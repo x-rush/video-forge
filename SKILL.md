@@ -32,7 +32,8 @@ export VOLC_TTS_API_KEY=...        # 中文配音（豆包 seed-tts V3）
 - `<skill>/scripts/harvest-fal.mjs` — fal 38 个 fal 端点 的 schema/价格文本采集与漂移检查（**免 token**）
 - `<skill>/scripts/sync-registry.mjs` — 把采集结果同步回 `models.json`（参数/required/schema/价格）
 - `<skill>/scripts/gen-params-doc.mjs` — registry → `reference/params.md`
-- `<skill>/scripts/verify.mjs` — 离线校验（registry↔schema、41+16 操作 dry-run、文档卫生）
+- `<skill>/scripts/verify.mjs` — 离线校验（registry↔schema、41+16 操作 dry-run、vendored core 哈希、文档卫生）
+- `<skill>/lib/forge-core.mjs` — vendored 共享层（fal/Replicate 传输、价格解析、采集、校验）；见 `lib/README.md`
 - `<skill>/reference/` — `channels.md`（双通道选型）、`params.md`（参数总表）、`prompting.md`、`endpoints.md`、`lessons.md`、`quality-matrix.md`
 
 ## 快速开始

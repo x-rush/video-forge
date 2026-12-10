@@ -29,32 +29,21 @@ let fails = 0, checks = 0;
 const bad = (m) => { fails++; console.error('✗ ' + m); };
 const good = (m) => { checks++; if (V) console.log('✓ ' + m); };
 
-for (const [alias, m] of Object.entries(REG.video_models)) {
-  for (const [ch, cfg] of Object.entries(m.channels)) {
-    if (!cfg.ops) { good(`${alias}/${ch}: 显式不可用（${cfg.unavailable}）`); continue; }
-    for (const [op, oc] of Object.entries(cfg.ops)) {
-      const inputFields = Object.values(oc.inputs ?? {}).map((x) => x.field);
-      if (ch === 'fal') {
-        const e = Object.values(FAL).find((x) => x.path === oc.path);
-        if (!e) bad(`${alias}/fal/${op}: 存档无 ${oc.path}`);
-        else {
-          for (const k of Object.keys(oc.params)) if (!(k in (e.properties ?? {}))) bad(`${alias}/fal/${op}: 参数 ${k} 不在 schema`);
-          for (const k of e.required ?? []) if (!inputFields.includes(k) && !(k in oc.params)) bad(`${alias}/fal/${op}: 必填 ${k} 未覆盖`);
-          good(`${alias}/fal/${op}`);
-        }
-      } else {
-        const rm = REP[oc.slug];
-        if (!rm || rm.error) bad(`${alias}/replicate/${op}: 采集缺失 ${oc.slug}`);
-        else {
-          for (const k of Object.keys(oc.params)) if (!(k in rm.input.properties)) bad(`${alias}/replicate/${op}: 参数 ${k} 不在采集 schema`);
-          for (const k of rm.input.required ?? []) if (!inputFields.includes(k) && !(k in oc.params)) bad(`${alias}/replicate/${op}: 必填 ${k} 未覆盖`);
-          good(`${alias}/replicate/${op}`);
-        }
-      }
-      for (const t of cfg.price?.tiers ?? []) if (!Number.isFinite(t.usd)) bad(`${alias}/${ch}/${op}: 价格非法`);
-    }
-  }
+// 1) vendored core 完整性 + registry↔schema 一致性
+import { createHash } from 'node:crypto';
+import { checkRegistryAgainstSchemas } from '../lib/forge-core.mjs';
+const CORE = join(ROOT, 'lib', 'forge-core.mjs');
+const LOCK = join(ROOT, 'lib', 'forge-core.sha256');
+if (!existsSync(CORE) || !existsSync(LOCK)) bad('缺少 lib/forge-core.mjs 或 sha256 锁（运行 scripts/sync-core.mjs）');
+else {
+  const sha = createHash('sha256').update(readFileSync(CORE)).digest('hex');
+  const lock = readFileSync(LOCK, 'utf8').trim();
+  if (sha !== lock) bad(`lib/forge-core.mjs 与 sha256 锁不一致（${sha.slice(0, 12)} ≠ ${lock.slice(0, 12)}）——运行 scripts/sync-core.mjs`);
+  else good('vendored forge-core sha256 一致');
 }
+const chk = checkRegistryAgainstSchemas({ REG, FAL, REP, modelsKey: 'video_models', label: 'video-forge' });
+for (const f of chk.fails) bad(f);
+if (!chk.fails.length) { checks += chk.checked; good(`registry ↔ schema ↔ 价格档一致（${chk.checked} 个操作）`); }
 
 function sample(opCfg, k) {
   const sp = opCfg.params[k] ?? {};
