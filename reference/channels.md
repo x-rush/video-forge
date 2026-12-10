@@ -87,3 +87,14 @@
 - 取消：`--cancel <id>`（fal `PUT .../cancel`；Replicate `POST /v1/predictions/{id}/cancel`），已完成任务返回"已完成/不可取消"而非报错。
 - 恢复：`--resume <id>` 会自动从 `gen-log.jsonl` 反查 model/通道/操作（0 成本重取）。
 - `--upload` 仅对 Replicate 生效：>1MB 首帧/视频/音频走 Files API；fal 通道忽略该旗标；dry-run 不联网。
+
+## 8. 通道级时长约束（实测）
+
+| 通道 / 模型 | 约束 |
+|---|---|
+| Replicate `alibaba/wan-3` | `duration ≥ 2`（实测 422；fal 侧同模型无此下限） |
+| Replicate `seedance-2.x` | `duration` 整数，`-1` = 智能时长 |
+| Replicate `minimax/h3` | `duration` 枚举 4–15 |
+| fal seedance | 字符串枚举（如 `'5'`），上限见模型 |
+
+CLI 会按 registry 的 `constraints.duration_min/max` 预检；跨通道切换前建议先用 `--dry-run` 在目标通道验证一次。

@@ -75,6 +75,8 @@
 
 **输入槽位**：`prompt`→`prompt`
 
+**约束**：{"duration_min":2,"note":"Replicate wan-3 实测 duration ≥ 2；fal 侧无此下限"}
+
 **价格**：resolution=480p $0.035/s · resolution=720p $0.07/s · resolution=1080p $0.14/s
 
 ### replicate · i2v → `alibaba/wan-3`
@@ -89,6 +91,8 @@
 | `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image`
+
+**约束**：{"duration_min":2,"note":"Replicate wan-3 实测 duration ≥ 2；fal 侧无此下限"}
 
 **价格**：resolution=480p $0.035/s · resolution=720p $0.07/s · resolution=1080p $0.14/s
 

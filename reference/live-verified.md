@@ -48,3 +48,23 @@
 - **`gen-srt` 接入 registry + 记账**：6.2s 中文语音 → 2 条字幕；账本 `purpose=asr / est_usd=0.0005`；`budget.mjs` 显示 `ASR 本月 $0.0005` 且计入 fal 月预算门。
 - **`gen-tts` 缺 key 话术修复**：不再出现"写入 undefined"。
 - **`--n` 死旗标移除**；`--timeout` 暴露（默认 900s）。
+
+## 追加：failover 真实演练（2026-12-10，$0.21）
+
+条件：`FAL_KEY` 置为无效值、`REPLICATE_API_TOKEN` 有效，走默认 fal 优先。
+
+| 轮次 | 结果 |
+|---|---|
+| 1（4s，$0.14） | `📤 fal:t2v` → 提交 **401** → 自动切换 `replicate:t2v`（`alibaba/wan-3`）→ 76s 出片 854×480/4.0s/含音轨 |
+| 2（2s，$0.07） | 同上流程，验证账本字段 `fallback_from=fal`（第一次演练暴露该字段缺失，已补） |
+
+### 演练暴露并修复的两个问题
+
+1. **账本缺 `fallback_from`**：image-forge 有、video-forge 没有 → 已补（`finish()` 记录 primary 通道差异）。
+2. **Replicate `alibaba/wan-3` 的 duration 下限是 2s**（`--duration 1` 返回 422 `Must be greater than or equal to 2`，$0；fal 侧无此限制）：
+   - registry 给 replicate wan30 的 t2v/i2v 加 `constraints.duration_min = 2`
+   - CLI 增加通道级时长上下限校验，低于下限直接报错并提示"fal 侧可能允许更短"
+
+### 结论
+
+**视频侧 failover 在真实 API 上成立且只扣一次费**（fal 401 未产生任何费用；Replicate 正常计费一次）。与此前 image-forge 的演练（$0.02）判定逻辑一致。

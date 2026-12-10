@@ -368,6 +368,10 @@
                 "required": [
                   "prompt"
                 ]
+              },
+              "constraints": {
+                "duration_min": 2,
+                "note": "Replicate wan-3 实测 duration ≥ 2；fal 侧无此下限"
               }
             },
             "i2v": {
@@ -433,6 +437,10 @@
                 "required": [
                   "prompt"
                 ]
+              },
+              "constraints": {
+                "duration_min": 2,
+                "note": "Replicate wan-3 实测 duration ≥ 2；fal 侧无此下限"
               }
             }
           },

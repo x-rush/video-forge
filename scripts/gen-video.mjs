@@ -217,6 +217,19 @@ async function buildPlan({ a, model, channel, op }) {
     if (k === 'duration') { if (a.given.has('duration') && a.duration !== v) console.error(`⚠️ 该操作要求 duration=${v}（已按约束下发）`); p.duration = coerceDuration(durSpec, v, label); }
     else if (k === 'aspect_ratio') p.aspect_ratio = v;
   }
+  // 通道级时长约束（实测约束，如 Replicate wan-3 duration ≥ 2）
+  if (p.duration != null && !Array.isArray(spec.duration?.enum)) {
+    const num = Number(p.duration);
+    if (Number.isFinite(num)) {
+      if (opCfg.constraints?.duration_min != null && num < opCfg.constraints.duration_min) {
+        die(`--duration ${num} 低于 ${label} 的下限 ${opCfg.constraints.duration_min}s（该通道实测要求；fal 侧可能允许更短）`);
+      }
+      if (opCfg.constraints?.duration_max != null && num > opCfg.constraints.duration_max) {
+        die(`--duration ${num} 超过 ${label} 的上限 ${opCfg.constraints.duration_max}s`);
+      }
+    }
+  }
+
   // --advanced-json
   if (a.advanced) Object.assign(p, JSON.parse(readFileSync(resolve(a.advanced), 'utf8')));
   for (const [k, v] of Object.entries(body)) {
@@ -401,7 +414,7 @@ async function main() {
     const result = channel === 'fal'
       ? await provider.resume({ request_id: a.resume, endpoint: opCfg.path, apiKey: key, onLog: (m) => console.log('  ' + m) })
       : await provider.resume({ prediction_id: a.resume, apiKey: key, onLog: (m) => console.log('  ' + m) });
-    return finish(result, { channel, op, opCfg, endpoint: opCfg.path ?? opCfg.slug, body: {}, params: {}, est: 0 }, a, Date.now());
+    return finish(result, { channel, op, opCfg, endpoint: opCfg.path ?? opCfg.slug, body: {}, params: {}, est: 0 }, a, Date.now(), channel);
   }
 
   const primaryPlan = await buildPlan({ a, model, channel: candidates[0], op });
@@ -431,10 +444,10 @@ async function main() {
     }
   }
   if (!result) die(`生成失败（${plan.channel}:${plan.op}）：\n${lastErr?.message ?? '未知错误'}`);
-  await finish(result, plan, a, started);
+  await finish(result, plan, a, started, candidates[0]);
 }
 
-async function finish(result, plan, a, started) {
+async function finish(result, plan, a, started, primaryChannel) {
   const startedAt = started || Date.now();
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const outDir = resolve(a.out || `video-output/${stamp}-${a.model}`);
@@ -449,7 +462,7 @@ async function finish(result, plan, a, started) {
   const probe = probeVideo(dest);
   console.log(`✅ 成片 ${plan.channel}:${plan.op} → ${dest}（${(buf.length / 1048576).toFixed(1)}MB${probe.duration_s ? `，${probe.duration_s.toFixed(1)}s` : ''}${probe.width ? `，${probe.width}x${probe.height}` : ''}${probe.has_audio ? '，含音轨' : '，无音轨'}）`);
   writeFileSync(join(outDir, 'meta.json'), JSON.stringify({ skill: 'video-forge', channel: plan.channel, op: plan.op, endpoint: plan.endpoint, task_id: result.task_id, requested: plan.body, video_url: result.video_url, file: dest, bytes: buf.length, probe, finished_at: new Date().toISOString() }, null, 2));
-  appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), skill: 'video-forge', purpose: 'video', channel: plan.channel, model: a.model, op: plan.op, task_id: result.task_id, est_usd: a.resume ? 0 : plan.est ?? 0, seconds: Math.round((Date.now() - startedAt) / 1000), endpoint: plan.endpoint, param_keys: Object.keys(plan.body), video_seconds: probe.duration_s ?? null, resolution: probe.width ? `${probe.width}x${probe.height}` : null, prompt: (a.prompt ?? '').slice(0, 80), out_dir: outDir }) + '\n');
+  appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), skill: 'video-forge', purpose: 'video', channel: plan.channel, fallback_from: plan.channel !== primaryChannel ? primaryChannel : undefined, model: a.model, op: plan.op, task_id: result.task_id, est_usd: a.resume ? 0 : plan.est ?? 0, seconds: Math.round((Date.now() - startedAt) / 1000), endpoint: plan.endpoint, param_keys: Object.keys(plan.body), video_seconds: probe.duration_s ?? null, resolution: probe.width ? `${probe.width}x${probe.height}` : null, prompt: (a.prompt ?? '').slice(0, 80), out_dir: outDir }) + '\n');
   console.log(`📒 记账：${plan.channel}/${a.model}${plan.est ? ` · 估算 $${plan.est.toFixed(2)}` : ''} · 报表：node scripts/budget.mjs`);
 }
 
