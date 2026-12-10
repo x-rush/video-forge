@@ -80,3 +80,10 @@
     --model wan30 --provider replicate --prompt "drill" --resolution 480p --duration 4 --out /tmp/drill
   ```
   预期：首选 fal 401 → 自动切 Replicate 成功，账本 `fallback_from=fal`。
+
+## 7. ASR（字幕）与任务控制
+
+- `gen-srt.mjs` 的端点/单价来自 `models.json` 的 `asr.fal`（当前 `fal-ai/whisper`，≈$0.005/min），成功会写 `purpose=asr` 账本条目；`budget.mjs` 报表与 `--check` 已把 ASR 计入 fal 月预算。
+- 取消：`--cancel <id>`（fal `PUT .../cancel`；Replicate `POST /v1/predictions/{id}/cancel`），已完成任务返回"已完成/不可取消"而非报错。
+- 恢复：`--resume <id>` 会自动从 `gen-log.jsonl` 反查 model/通道/操作（0 成本重取）。
+- `--upload` 仅对 Replicate 生效：>1MB 首帧/视频/音频走 Files API；fal 通道忽略该旗标；dry-run 不联网。

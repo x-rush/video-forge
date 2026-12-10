@@ -37,7 +37,7 @@ function parseVal(v) { if (v === 'true') return true; if (v === 'false') return 
 function parseArgs() {
   const a = { model: null, prompt: null, images: [], last: null, videos: [], audios: [], op: null, provider: null,
     params: {}, out: null, n: 1, dryRun: false, list: false, report: false, resume: null, fallback: true,
-    allowUnknown: false, upload: false, force: false, resolution: null, aspect: null, duration: null, seed: null,
+    allowUnknown: false, upload: false, force: false, timeout: 900000, resolution: null, aspect: null, duration: null, seed: null,
     noAudio: false, advanced: null, given: new Set() };
   const argv = process.argv.slice(2);
   for (let i = 0; i < argv.length; i++) {
@@ -53,7 +53,6 @@ function parseArgs() {
     else if (k === '--param') { const kv = next(); const j = kv.indexOf('='); if (j < 0) usageDie(`--param 需要 k=v`); a.params[kv.slice(0, j)] = parseVal(kv.slice(j + 1)); }
     else if (k === '--advanced-json') a.advanced = next();
     else if (k === '--out') a.out = next();
-    else if (k === '--n') a.n = Number(next());
     else if (k === '--resolution') { a.resolution = next(); a.given.add('resolution'); }
     else if (k === '--aspect') { a.aspect = next(); a.given.add('aspect'); }
     else if (k === '--duration') { a.duration = Number(next()); a.given.add('duration'); }
@@ -63,10 +62,12 @@ function parseArgs() {
     else if (k === '--list' || k === '--intent') a.list = true;
     else if (k === '--report') a.report = true;
     else if (k === '--resume') a.resume = next();
+    else if (k === '--cancel') a.cancel = next();
     else if (k === '--no-fallback') a.fallback = false;
     else if (k === '--allow-unknown') a.allowUnknown = true;
     else if (k === '--upload') a.upload = true;
     else if (k === '--force') a.force = true;
+    else if (k === '--timeout') a.timeout = Number(next());
     else if (k === '--help' || k === '-h') a.help = true;
     else usageDie(`未知参数 ${k}（--help 查看用法）`);
   }
@@ -122,6 +123,17 @@ function fileEntry(p, kinds) {
   const buf = readFileSync(resolve(p));
   return { uri: `data:${mime};base64,${buf.toString('base64')}`, path: resolve(p), mime, size: buf.length };
 }
+async function maybeUpload(entry, channel, a) {
+  if (!entry || channel !== 'replicate' || !a.upload) return entry;
+  if (a.dryRun) { console.error(`ℹ️ dry-run 跳过上传（${entry.path} ${(entry.size / 1024).toFixed(0)}KB）`); return entry; }
+  if (entry.size <= 1_000_000) return entry;
+  const key = resolveKey('replicate');
+  if (!key) { console.error('⚠️ --upload 需要 REPLICATE_API_TOKEN，已回退 data URI'); return entry; }
+  const { uploadFile } = await loadProvider('replicate');
+  const url = await uploadFile({ path: entry.path, mime: entry.mime, apiKey: key });
+  if (!url) { console.error(`⚠️ 上传失败，已回退 data URI：${entry.path}`); return entry; }
+  return { ...entry, uri: url };
+}
 async function buildPlan({ a, model, channel, op }) {
   const chCfg = model.channels[channel];
   const opCfg = chCfg.ops[op];
@@ -137,15 +149,26 @@ async function buildPlan({ a, model, channel, op }) {
     body[inputs.prompt.field] = a.prompt;
   } else if (a.prompt && 'prompt' in spec) body.prompt = a.prompt;
 
-  // 输入：首帧 / 尾帧 / 视频 / 音频 / 参考图
-  if (inputs.images && a.images.length) body[inputs.images.field] = inputs.images.list ? a.images.map((p) => fileEntry(p, ['image/']).uri) : fileEntry(a.images[0], ['image/']).uri;
+  if (channel === 'fal' && a.upload) console.error('ℹ️ --upload 仅用于 Replicate 通道；fal 忽略该旗标');
+  // 输入：首帧 / 尾帧 / 视频 / 音频 / 参考图（Replicate 支持 --upload 走 Files API）
+  const ent = async (p, kinds) => maybeUpload(fileEntry(p, kinds), channel, a);
+  if (inputs.images && a.images.length) {
+    if (inputs.images.list) body[inputs.images.field] = (await Promise.all(a.images.map((p) => ent(p, ['image/'])))).map((x) => x.uri);
+    else body[inputs.images.field] = (await ent(a.images[0], ['image/'])).uri;
+  }
   if (a.last) {
     if (!inputs.last) usageDie(`操作 ${op} 不接受 --last-image；该模型可选操作：${opsOf(model, channel).join(', ')}（尾帧请用 --op flf）`);
-    body[inputs.last.field] = fileEntry(a.last, ['image/']).uri;
+    body[inputs.last.field] = (await ent(a.last, ['image/'])).uri;
   }
-  if (inputs.video && a.videos.length) body[inputs.video.field] = inputs.video.list ? a.videos.map((p) => fileEntry(p, ['video/']).uri) : fileEntry(a.videos[0], ['video/']).uri;
-  if (inputs.audio && a.audios.length) body[inputs.audio.field] = inputs.audio.list ? a.audios.map((p) => fileEntry(p, ['audio/']).uri) : fileEntry(a.audios[0], ['audio/']).uri;
-  if (inputs.refImages && a.images.length && !inputs.images) body[inputs.refImages.field] = a.images.map((p) => fileEntry(p, ['image/']).uri);
+  if (inputs.video && a.videos.length) {
+    if (inputs.video.list) body[inputs.video.field] = (await Promise.all(a.videos.map((p) => ent(p, ['video/'])))).map((x) => x.uri);
+    else body[inputs.video.field] = (await ent(a.videos[0], ['video/'])).uri;
+  }
+  if (inputs.audio && a.audios.length) {
+    if (inputs.audio.list) body[inputs.audio.field] = (await Promise.all(a.audios.map((p) => ent(p, ['audio/'])))).map((x) => x.uri);
+    else body[inputs.audio.field] = (await ent(a.audios[0], ['audio/'])).uri;
+  }
+  if (inputs.refImages && a.images.length && !inputs.images) body[inputs.refImages.field] = (await Promise.all(a.images.map((p) => ent(p, ['image/'])))).map((x) => x.uri);
   // 槽位必填
   for (const [slot, def] of Object.entries(inputs)) {
     if (!def?.required) continue;
@@ -252,12 +275,21 @@ function resolveKey(channel) {
 function loadProvider(channel) { const file = { fal: 'fal-video', replicate: 'replicate-video' }[channel] ?? channel; return import(new URL(`../providers/${file}.mjs`, import.meta.url)); }
 function authText(channel) { const c = REG.providers[channel] ?? {}; const n = Array.isArray(c.auth_env) ? c.auth_env.join(' / ') : c.auth_env; return n + (c.auth_file ? `（或 ${c.auth_file}）` : ''); }
 
+function findLogById(id) {
+  if (!id || !existsSync(LOG)) return null;
+  const rows = readFileSync(LOG, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  const hits = rows.filter((r) => r.task_id === id);
+  if (!hits.length) return null;
+  // 优先取原始生成条目（est_usd>0 或没有 resume 备注），避免拿到后来的 resume 副本
+  return hits.find((r) => (r.est_usd ?? 0) > 0) ?? hits.find((r) => !String(r.note ?? '').includes('resume')) ?? hits[hits.length - 1];
+}
+
 function budgetBlocked(est) {
   if (!est) return null;
   const conf = existsSync(BUDGET) ? JSON.parse(readFileSync(BUDGET, 'utf8')) : null;
   if (!conf?.monthly_usd) return null;
   let spent = 0;
-  if (existsSync(LOG)) { const now = new Date(); spent = readFileSync(LOG, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((e) => e && e.purpose === 'video' && e.channel === 'fal' && ((d) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth())(new Date(e.ts))).reduce((s, e) => s + (e.est_usd ?? 0), 0); }
+  if (existsSync(LOG)) { const now = new Date(); spent = readFileSync(LOG, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((e) => e && (e.purpose === 'video' || e.purpose === 'asr') && ((d) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth())(new Date(e.ts))).reduce((s, e) => s + (e.est_usd ?? 0), 0); }
   return spent + est > conf.monthly_usd ? { spent, limit: conf.monthly_usd } : null;
 }
 
@@ -301,6 +333,9 @@ ${lines.join('\n')}
 通道:
   --provider fal|replicate（默认 fal；提交阶段失败可 --fallback 切通道）
   --no-fallback
+  --upload         Replicate >1MB 媒体输入走 Files API（dry-run 不联网；fal 忽略）
+  --cancel <id>    取消任务（fal request_id / replicate prediction_id；ID 可从账本推断）
+  --timeout <秒>   轮询超时（默认 900）
 
 其他:
   --dry-run        只组装+校验+估价，不提交、不需要 key
@@ -329,9 +364,35 @@ if (a.list) { printCatalog(); process.exit(0); }
 if (a.report) { execFileSync(process.execPath, [join(HERE, 'budget.mjs')], { stdio: 'inherit' }); process.exit(0); }
 
 async function main() {
+  // --resume/--cancel 可凭账本 task_id 反查 model/通道/操作
+  if (a.resume || a.cancel) {
+    const rec = findLogById(a.resume ?? a.cancel);
+    if (rec) {
+      if (!a.model && rec.model) a.model = rec.model;
+      if (!a.provider && rec.channel) a.provider = rec.channel;
+      if (!a.op && rec.op) a.op = rec.op;
+    }
+  }
+  if (!a.model) usageDie('缺少 --model（或提供账本中存在的 task_id 以便 --resume/--cancel 自动推断）');
   const model = modelOf(a.model);
   const op = planOp(a, model);
   const candidates = candidatesFor(a, model, op);
+  if (a.cancel) {
+    const channel = a.provider ?? candidates[0];
+    const chCfg = model.channels[channel];
+    if (!chCfg?.ops) usageDie(`模型 ${a.model} 未接入通道 ${channel}`);
+    const opKey = (a.op && chCfg.ops[a.op]) ? a.op : Object.keys(chCfg.ops)[0];
+    const oc = chCfg.ops[opKey];
+    const key = resolveKey(channel);
+    if (!key) die(`缺少鉴权：${authText(channel)}`);
+    const provider = await loadProvider(channel);
+    const res = channel === 'fal'
+      ? await provider.cancel({ request_id: a.cancel, endpoint: oc.path, apiKey: key })
+      : await provider.cancel(a.cancel, key);
+    if (res?.already_completed) ok(`ℹ️ ${a.cancel} 已完成/不可取消（${channel}，HTTP ${res.status}）`);
+    else ok(`✅ 已请求取消 ${a.cancel}（${channel}:${opKey}）`);
+    return;
+  }
   if (a.resume) {
     const channel = a.provider ?? candidates[0];
     const opCfg = model.channels[channel].ops[op];
@@ -359,8 +420,8 @@ async function main() {
       printPlan(plan, a);
       const provider = await loadProvider(ch);
       result = ch === 'fal'
-        ? await provider.generate({ endpoint: plan.endpoint, params: plan.body, apiKey: key, onLog: (m) => console.log('  ' + m) })
-        : await provider.generate({ slug: plan.endpoint, official: plan.official, version: plan.version, input: plan.body, apiKey: key, onLog: (m) => console.log('  ' + m) });
+        ? await provider.generate({ endpoint: plan.endpoint, params: plan.body, apiKey: key, timeoutMs: a.timeout, onLog: (m) => console.log('  ' + m) })
+        : await provider.generate({ slug: plan.endpoint, official: plan.official, version: plan.version, input: plan.body, apiKey: key, timeoutMs: a.timeout, onLog: (m) => console.log('  ' + m) });
       if (result && !result.task_id) result.task_id = result.prediction_id;
       lastErr = null; break;
     } catch (e) {
