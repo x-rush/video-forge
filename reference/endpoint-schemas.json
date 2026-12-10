@@ -8,47 +8,13 @@
    "prompt"
   ],
   "properties": {
-   "enable_prompt_expansion": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Enable intelligent prompt rewriting. Disabling it can save roughly 20-60 seconds of latency but is likely to degrade generation quality."
+   "seed": {
+    "type": "anyOf"
    },
    "duration": {
     "type": "anyOf",
     "default": 5,
     "desc": "Output duration in seconds. Set to null for smart duration, which lets the model pick a length from the prompt and reference media."
-   },
-   "prompt": {
-    "type": "string",
-    "desc": "Text prompt for the generated video."
-   },
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "480p",
-     "720p",
-     "1080p"
-    ],
-    "default": "1080p",
-    "desc": "Output video resolution tier."
-   },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Enable content moderation for input and output. Disabling it requires account authorization; unauthorized requests are always checked."
-   },
-   "audio": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Include generated audio."
-   },
-   "enable_thinking": {
-    "type": "boolean",
-    "default": false,
-    "desc": "Enable enhanced reasoning before generation."
-   },
-   "seed": {
-    "type": "anyOf"
    },
    "aspect_ratio": {
     "type": "string",
@@ -62,14 +28,47 @@
     ],
     "default": "adaptive",
     "desc": "Output aspect ratio, or adaptive selection."
+   },
+   "enable_thinking": {
+    "type": "boolean",
+    "default": false,
+    "desc": "Enable enhanced reasoning before generation."
+   },
+   "prompt": {
+    "type": "string",
+    "desc": "Text prompt for the generated video."
+   },
+   "enable_safety_checker": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Enable content moderation for input and output. Disabling it requires account authorization; unauthorized requests are always checked."
+   },
+   "audio": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Include generated audio."
+   },
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p",
+    "desc": "Output video resolution tier."
+   },
+   "enable_prompt_expansion": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Enable intelligent prompt rewriting. Disabling it can save roughly 20-60 seconds of latency but is likely to degrade generation quality."
    }
   },
-  "output_schema": "Wan30Output",
   "pricing_text": "For every second of video you generate, you will be charged **$0.05** **480p**, **$0.10** **720p**, or **$0.20** **1080p**. For example, a **5s** video at **720p** will cost **$0.50**. **Pricing is subject to change.**",
   "model_id": "d9ohpgcregj2ncqltp7g",
   "reviewed_at": "2026-08-03T22:57:05.176Z",
   "page_url": "https://fal.ai/models/alibaba/wan-3.0/text-to-video/api",
-  "harvested_at": "2026-12-07T07:33:43.884Z"
+  "harvested_at": "2026-12-10T06:10:21.001Z"
  },
  "wan30-i2v": {
   "path": "alibaba/wan-3.0/image-to-video",
@@ -80,19 +79,40 @@
    "start_image_url"
   ],
   "properties": {
-   "enable_prompt_expansion": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Enable intelligent prompt rewriting. Disabling it can save roughly 20-60 seconds of latency but is likely to degrade generation quality."
+   "seed": {
+    "type": "anyOf"
+   },
+   "start_image_url": {
+    "type": "string",
+    "desc": "First frame of the generated video."
    },
    "duration": {
     "type": "anyOf",
     "default": 5,
     "desc": "Output duration in seconds. Set to null for smart duration, which lets the model pick a length from the prompt and reference media."
    },
-   "prompt": {
-    "type": "anyOf",
-    "desc": "Text prompt describing the motion to generate."
+   "aspect_ratio": {
+    "type": "string",
+    "enum": [
+     "adaptive",
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16"
+    ],
+    "default": "adaptive",
+    "desc": "Output aspect ratio, or adaptive selection."
+   },
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p",
+    "desc": "Output video resolution tier."
    },
    "end_image_url": {
     "type": "anyOf",
@@ -108,48 +128,26 @@
     "default": true,
     "desc": "Include generated audio."
    },
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "480p",
-     "720p",
-     "1080p"
-    ],
-    "default": "1080p",
-    "desc": "Output video resolution tier."
+   "prompt": {
+    "type": "anyOf",
+    "desc": "Text prompt describing the motion to generate."
    },
    "enable_thinking": {
     "type": "boolean",
     "default": false,
     "desc": "Enable enhanced reasoning before generation."
    },
-   "start_image_url": {
-    "type": "string",
-    "desc": "First frame of the generated video."
-   },
-   "seed": {
-    "type": "anyOf"
-   },
-   "aspect_ratio": {
-    "type": "string",
-    "enum": [
-     "adaptive",
-     "16:9",
-     "4:3",
-     "1:1",
-     "3:4",
-     "9:16"
-    ],
-    "default": "adaptive",
-    "desc": "Output aspect ratio, or adaptive selection."
+   "enable_prompt_expansion": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Enable intelligent prompt rewriting. Disabling it can save roughly 20-60 seconds of latency but is likely to degrade generation quality."
    }
   },
-  "output_schema": "Wan30Output",
   "pricing_text": "For every second of video you generate, you will be charged **$0.05** **480p**, **$0.10** **720p**, or **$0.20** **1080p**. For example, a **5s** video at **720p** will cost **$0.50**. **Pricing is subject to change.**",
   "model_id": "d9oimscregj688b81qr0",
   "reviewed_at": "2026-08-03T23:59:45.555Z",
   "page_url": "https://fal.ai/models/alibaba/wan-3.0/image-to-video/api",
-  "harvested_at": "2026-12-07T07:33:44.772Z"
+  "harvested_at": "2026-12-10T06:10:21.672Z"
  },
  "wan30-edit": {
   "path": "alibaba/wan-3.0/reference-to-video",
@@ -158,10 +156,17 @@
   "inputSchema": "Wan30ReferenceToVideoInput",
   "required": [],
   "properties": {
-   "enable_prompt_expansion": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Enable intelligent prompt rewriting. Disabling it can save roughly 20-60 seconds of latency but is likely to degrade generation quality."
+   "seed": {
+    "type": "anyOf"
+   },
+   "duration": {
+    "type": "anyOf",
+    "default": 5,
+    "desc": "Output duration in seconds. Set to null for smart duration, which lets the model pick a length from the prompt and reference media."
+   },
+   "reference_video_urls": {
+    "type": "array",
+    "desc": "Up to 5 reference video URLs totaling at most 15 seconds. Each clip must be at least 16 fps. Input video duration is billed in addition to output duration."
    },
    "resolution": {
     "type": "string",
@@ -177,48 +182,41 @@
     "type": "anyOf",
     "desc": "Text prompt directing how the reference media is used. Reference media can be addressed positionally, e.g. 'the subject in Image 1 walks past Video 1'."
    },
-   "reference_video_urls": {
-    "type": "array",
-    "desc": "Up to 5 reference video URLs totaling at most 15 seconds. Each clip must be at least 16 fps. Input video duration is billed in addition to output duration."
-   },
    "enable_safety_checker": {
     "type": "boolean",
     "default": true,
     "desc": "Enable content moderation for input and output. Disabling it requires account authorization; unauthorized requests are always checked."
    },
+   "reference_image_urls": {
+    "type": "array",
+    "desc": "Up to 10 reference image URLs."
+   },
    "file_url": {
     "type": "anyOf",
     "desc": "Document URL to base the video on. Requires enable_thinking=true."
    },
-   "duration": {
+   "web_url": {
     "type": "anyOf",
-    "default": 5,
-    "desc": "Output duration in seconds. Set to null for smart duration, which lets the model pick a length from the prompt and reference media."
+    "desc": "Public webpage URL to base the video on. Requires enable_thinking=true. Only pages that do not require login can be read."
    },
-   "audio": {
+   "enable_prompt_expansion": {
     "type": "boolean",
     "default": true,
-    "desc": "Include generated audio."
+    "desc": "Enable intelligent prompt rewriting. Disabling it can save roughly 20-60 seconds of latency but is likely to degrade generation quality."
+   },
+   "reference_audio_urls": {
+    "type": "array",
+    "desc": "Up to 5 reference audio URLs totaling at most 15 seconds."
    },
    "enable_thinking": {
     "type": "boolean",
     "default": false,
     "desc": "Enable enhanced reasoning before generation."
    },
-   "reference_audio_urls": {
-    "type": "array",
-    "desc": "Up to 5 reference audio URLs totaling at most 15 seconds."
-   },
-   "reference_image_urls": {
-    "type": "array",
-    "desc": "Up to 10 reference image URLs."
-   },
-   "web_url": {
-    "type": "anyOf",
-    "desc": "Public webpage URL to base the video on. Requires enable_thinking=true. Only pages that do not require login can be read."
-   },
-   "seed": {
-    "type": "anyOf"
+   "audio": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Include generated audio."
    },
    "aspect_ratio": {
     "type": "string",
@@ -234,12 +232,11 @@
     "desc": "Output aspect ratio, or adaptive selection."
    }
   },
-  "output_schema": "Wan30Output",
   "pricing_text": "For every second of video you generate, you will be charged **$0.05** **480p**, **$0.10** **720p**, or **$0.20** **1080p**. For example, a **5s** video at **720p** will cost **$0.50**. **Pricing is subject to change.**",
   "model_id": "d9oilbsregj69er60f4g",
   "reviewed_at": "2026-08-03T23:56:31.060Z",
   "page_url": "https://fal.ai/models/alibaba/wan-3.0/reference-to-video/api",
-  "harvested_at": "2026-12-07T07:33:45.397Z"
+  "harvested_at": "2026-12-10T06:10:22.333Z"
  },
  "seedance20-t2v": {
   "path": "bytedance/seedance-2.0/text-to-video",
@@ -250,40 +247,9 @@
    "prompt"
   ],
   "properties": {
-   "return_last_frame": {
-    "type": "boolean",
-    "default": false,
-    "desc": "If true, also return the last frame of the generated video as an image."
-   },
-   "duration": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "4",
-     "5",
-     "6",
-     "7",
-     "8",
-     "9",
-     "10",
-     "11",
-     "12",
-     "13",
-     "14",
-     "15"
-    ],
-    "default": "auto",
-    "desc": "Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt."
-   },
-   "codec": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "H264",
-     "H265"
-    ],
-    "default": "auto",
-    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   "end_user_id": {
+    "type": "anyOf",
+    "desc": "The unique user ID of the end user."
    },
    "prompt": {
     "type": "string",
@@ -303,14 +269,10 @@
     "default": "auto",
     "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide."
    },
-   "end_user_id": {
-    "type": "anyOf",
-    "desc": "The unique user ID of the end user."
-   },
-   "generate_audio": {
+   "return_last_frame": {
     "type": "boolean",
-    "default": true,
-    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+    "default": false,
+    "desc": "If true, also return the last frame of the generated video as an image."
    },
    "resolution": {
     "type": "string",
@@ -331,14 +293,48 @@
     ],
     "default": "standard",
     "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
+   },
+   "codec": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "H264",
+     "H265"
+    ],
+    "default": "auto",
+    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   },
+   "generate_audio": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+   },
+   "duration": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ],
+    "default": "auto",
+    "desc": "Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt."
    }
   },
-  "output_schema": "Seedance2VideoOutput",
   "pricing_text": "For every second of 720p video you generated, you will be charged **$0.3034/second** and for 1080p you will be charged **$0.682/second**. Your request will cost **$0.014** per 1,000 tokens for **480p, 720p and 1080p**. Your request will cost **$0.008** per 1,000 tokens for **4k** . The number of tokens is given by (height of output video * width of output video * duration * 24) / 1024.",
   "model_id": "d76mhbkregjc7ip8ua3g",
   "reviewed_at": "2026-04-01T18:49:18.123Z",
   "page_url": "https://fal.ai/models/bytedance/seedance-2.0/text-to-video/api",
-  "harvested_at": "2026-12-07T07:33:46.198Z"
+  "harvested_at": "2026-12-10T06:10:23.142Z"
  },
  "seedance20-i2v": {
   "path": "bytedance/seedance-2.0/image-to-video",
@@ -350,52 +346,13 @@
    "image_url"
   ],
   "properties": {
-   "return_last_frame": {
-    "type": "boolean",
-    "default": false,
-    "desc": "If true, also return the last frame of the generated video as an image."
-   },
-   "end_image_url": {
+   "end_user_id": {
     "type": "anyOf",
-    "desc": "The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
-   },
-   "duration": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "4",
-     "5",
-     "6",
-     "7",
-     "8",
-     "9",
-     "10",
-     "11",
-     "12",
-     "13",
-     "14",
-     "15"
-    ],
-    "default": "auto",
-    "desc": "Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt."
-   },
-   "image_url": {
-    "type": "string",
-    "desc": "The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
+    "desc": "The unique user ID of the end user."
    },
    "prompt": {
     "type": "string",
     "desc": "The text prompt describing the desired motion and action for the video."
-   },
-   "codec": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "H264",
-     "H265"
-    ],
-    "default": "auto",
-    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
    },
    "aspect_ratio": {
     "type": "string",
@@ -411,14 +368,18 @@
     "default": "auto",
     "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to infer from the input image."
    },
-   "end_user_id": {
-    "type": "anyOf",
-    "desc": "The unique user ID of the end user."
+   "image_url": {
+    "type": "string",
+    "desc": "The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
    },
-   "generate_audio": {
+   "end_image_url": {
+    "type": "anyOf",
+    "desc": "The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
+   },
+   "return_last_frame": {
     "type": "boolean",
-    "default": true,
-    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+    "default": false,
+    "desc": "If true, also return the last frame of the generated video as an image."
    },
    "resolution": {
     "type": "string",
@@ -439,28 +400,21 @@
     ],
     "default": "standard",
     "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
-   }
-  },
-  "output_schema": "Seedance2VideoOutput",
-  "pricing_text": "For every second of 720p video you generated, you will be charged **$0.3034/second** and for 1080p you will be charged **$0.682/second**. Your request will cost **$0.014** per 1,000 tokens for **480p, 720p and 1080p**. Your request will cost **$0.008** per 1,000 tokens for **4k**. The number of tokens is given by (height of output video * width of output video * duration * 24) / 1024.",
-  "model_id": "d76mge4regjc7ip8u8f0",
-  "reviewed_at": "2026-04-01T18:47:20.614Z",
-  "page_url": "https://fal.ai/models/bytedance/seedance-2.0/image-to-video/api",
-  "harvested_at": "2026-12-07T07:33:46.831Z"
- },
- "seedance20-fast-t2v": {
-  "path": "bytedance/seedance-2.0/fast/text-to-video",
-  "alias": "seedance20",
-  "op": "fast-t2v",
-  "inputSchema": "Seedance2T2VFastInput",
-  "required": [
-   "prompt"
-  ],
-  "properties": {
-   "return_last_frame": {
+   },
+   "codec": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "H264",
+     "H265"
+    ],
+    "default": "auto",
+    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   },
+   "generate_audio": {
     "type": "boolean",
-    "default": false,
-    "desc": "If true, also return the last frame of the generated video as an image."
+    "default": true,
+    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
    },
    "duration": {
     "type": "string",
@@ -481,16 +435,26 @@
     ],
     "default": "auto",
     "desc": "Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt."
-   },
-   "codec": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "H264",
-     "H265"
-    ],
-    "default": "auto",
-    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   }
+  },
+  "pricing_text": "For every second of 720p video you generated, you will be charged **$0.3034/second** and for 1080p you will be charged **$0.682/second**. Your request will cost **$0.014** per 1,000 tokens for **480p, 720p and 1080p**. Your request will cost **$0.008** per 1,000 tokens for **4k**. The number of tokens is given by (height of output video * width of output video * duration * 24) / 1024.",
+  "model_id": "d76mge4regjc7ip8u8f0",
+  "reviewed_at": "2026-04-01T18:47:20.614Z",
+  "page_url": "https://fal.ai/models/bytedance/seedance-2.0/image-to-video/api",
+  "harvested_at": "2026-12-10T06:10:23.942Z"
+ },
+ "seedance20-fast-t2v": {
+  "path": "bytedance/seedance-2.0/fast/text-to-video",
+  "alias": "seedance20",
+  "op": "fast-t2v",
+  "inputSchema": "Seedance2T2VFastInput",
+  "required": [
+   "prompt"
+  ],
+  "properties": {
+   "end_user_id": {
+    "type": "anyOf",
+    "desc": "The unique user ID of the end user."
    },
    "prompt": {
     "type": "string",
@@ -510,14 +474,10 @@
     "default": "auto",
     "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide."
    },
-   "end_user_id": {
-    "type": "anyOf",
-    "desc": "The unique user ID of the end user."
-   },
-   "generate_audio": {
+   "return_last_frame": {
     "type": "boolean",
-    "default": true,
-    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+    "default": false,
+    "desc": "If true, also return the last frame of the generated video as an image."
    },
    "resolution": {
     "type": "string",
@@ -536,14 +496,48 @@
     ],
     "default": "standard",
     "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
+   },
+   "codec": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "H264",
+     "H265"
+    ],
+    "default": "auto",
+    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   },
+   "generate_audio": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+   },
+   "duration": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ],
+    "default": "auto",
+    "desc": "Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt."
    }
   },
-  "output_schema": "Seedance2VideoOutput",
   "pricing_text": "For every second of 720p video you generated, you will be charged **$0.2419/second**. Your request will cost **$0.0112** per 1,000 tokens. The number of tokens is given by (height of output video * width of output video * duration * 24) / 1024.",
   "model_id": "d76mgikregjcfn18u8jg",
   "reviewed_at": "2026-04-01T18:47:38.648Z",
   "page_url": "https://fal.ai/models/bytedance/seedance-2.0/fast/text-to-video/api",
-  "harvested_at": "2026-12-07T07:33:47.616Z"
+  "harvested_at": "2026-12-10T06:10:24.753Z"
  },
  "seedance20-fast-i2v": {
   "path": "bytedance/seedance-2.0/fast/image-to-video",
@@ -555,52 +549,13 @@
    "image_url"
   ],
   "properties": {
-   "return_last_frame": {
-    "type": "boolean",
-    "default": false,
-    "desc": "If true, also return the last frame of the generated video as an image."
-   },
-   "end_image_url": {
+   "end_user_id": {
     "type": "anyOf",
-    "desc": "The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
-   },
-   "duration": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "4",
-     "5",
-     "6",
-     "7",
-     "8",
-     "9",
-     "10",
-     "11",
-     "12",
-     "13",
-     "14",
-     "15"
-    ],
-    "default": "auto",
-    "desc": "Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt."
-   },
-   "image_url": {
-    "type": "string",
-    "desc": "The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
+    "desc": "The unique user ID of the end user."
    },
    "prompt": {
     "type": "string",
     "desc": "The text prompt describing the desired motion and action for the video."
-   },
-   "codec": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "H264",
-     "H265"
-    ],
-    "default": "auto",
-    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
    },
    "aspect_ratio": {
     "type": "string",
@@ -616,14 +571,18 @@
     "default": "auto",
     "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to infer from the input image."
    },
-   "end_user_id": {
-    "type": "anyOf",
-    "desc": "The unique user ID of the end user."
+   "image_url": {
+    "type": "string",
+    "desc": "The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
    },
-   "generate_audio": {
+   "end_image_url": {
+    "type": "anyOf",
+    "desc": "The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
+   },
+   "return_last_frame": {
     "type": "boolean",
-    "default": true,
-    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+    "default": false,
+    "desc": "If true, also return the last frame of the generated video as an image."
    },
    "resolution": {
     "type": "string",
@@ -642,24 +601,22 @@
     ],
     "default": "standard",
     "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
-   }
-  },
-  "output_schema": "Seedance2VideoOutput",
-  "pricing_text": "For every second of 720p video you generated, you will be charged **$0.2419/second**. Your request will cost **$0.0112** per 1,000 tokens. The number of tokens is given by (height of output video * width of output video * duration * 24) / 1024.",
-  "model_id": "d76melkregjc0l98u45g",
-  "reviewed_at": "2026-04-01T18:43:34.817Z",
-  "page_url": "https://fal.ai/models/bytedance/seedance-2.0/fast/image-to-video/api",
-  "harvested_at": "2026-12-07T07:33:48.403Z"
- },
- "seedance20-mini-t2v": {
-  "path": "bytedance/seedance-2.0/mini/text-to-video",
-  "alias": "seedance20",
-  "op": "mini-t2v",
-  "inputSchema": "Seedance2T2VMiniInput",
-  "required": [
-   "prompt"
-  ],
-  "properties": {
+   },
+   "codec": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "H264",
+     "H265"
+    ],
+    "default": "auto",
+    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   },
+   "generate_audio": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+   },
    "duration": {
     "type": "string",
     "enum": [
@@ -679,16 +636,26 @@
     ],
     "default": "auto",
     "desc": "Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt."
-   },
-   "codec": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "H264",
-     "H265"
-    ],
-    "default": "auto",
-    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   }
+  },
+  "pricing_text": "For every second of 720p video you generated, you will be charged **$0.2419/second**. Your request will cost **$0.0112** per 1,000 tokens. The number of tokens is given by (height of output video * width of output video * duration * 24) / 1024.",
+  "model_id": "d76melkregjc0l98u45g",
+  "reviewed_at": "2026-04-01T18:43:34.817Z",
+  "page_url": "https://fal.ai/models/bytedance/seedance-2.0/fast/image-to-video/api",
+  "harvested_at": "2026-12-10T06:10:25.762Z"
+ },
+ "seedance20-mini-t2v": {
+  "path": "bytedance/seedance-2.0/mini/text-to-video",
+  "alias": "seedance20",
+  "op": "mini-t2v",
+  "inputSchema": "Seedance2T2VMiniInput",
+  "required": [
+   "prompt"
+  ],
+  "properties": {
+   "end_user_id": {
+    "type": "anyOf",
+    "desc": "The unique user ID of the end user."
    },
    "prompt": {
     "type": "string",
@@ -708,14 +675,10 @@
     "default": "auto",
     "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide."
    },
-   "end_user_id": {
-    "type": "anyOf",
-    "desc": "The unique user ID of the end user."
-   },
-   "generate_audio": {
+   "return_last_frame": {
     "type": "boolean",
-    "default": true,
-    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+    "default": false,
+    "desc": "If true, also return the last frame of the generated video as an image."
    },
    "resolution": {
     "type": "string",
@@ -726,32 +689,20 @@
     "default": "720p",
     "desc": "Video resolution - 480p for faster generation, 720p for balance."
    },
-   "return_last_frame": {
+   "codec": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "H264",
+     "H265"
+    ],
+    "default": "auto",
+    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   },
+   "generate_audio": {
     "type": "boolean",
-    "default": false,
-    "desc": "If true, also return the last frame of the generated video as an image."
-   }
-  },
-  "output_schema": "Seedance2VideoOutput",
-  "pricing_text": "For every second of video generated, you will be charged roughly **$0.0721/second** for 480p and **$0.1547/second** for 720p.\n Actual cost calculations are based on token prices, with token costs being **$0.007** per 1,000 tokens for both 480p and 720p. The number of tokens is given by (height of output video * width of output video * duration * 24) / 1024.",
-  "model_id": "d8tcljcregj2icc1nca0",
-  "reviewed_at": "2026-06-23T18:05:01.397Z",
-  "page_url": "https://fal.ai/models/bytedance/seedance-2.0/mini/text-to-video/api",
-  "harvested_at": "2026-12-07T07:33:49.212Z"
- },
- "seedance20-mini-i2v": {
-  "path": "bytedance/seedance-2.0/mini/image-to-video",
-  "alias": "seedance20",
-  "op": "mini-i2v",
-  "inputSchema": "Seedance2I2VMiniInput",
-  "required": [
-   "prompt",
-   "image_url"
-  ],
-  "properties": {
-   "end_image_url": {
-    "type": "anyOf",
-    "desc": "The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
+    "default": true,
+    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
    },
    "duration": {
     "type": "string",
@@ -772,24 +723,31 @@
     ],
     "default": "auto",
     "desc": "Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt."
-   },
-   "image_url": {
-    "type": "string",
-    "desc": "The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
+   }
+  },
+  "pricing_text": "For every second of video generated, you will be charged roughly **$0.0721/second** for 480p and **$0.1547/second** for 720p.\n Actual cost calculations are based on token prices, with token costs being **$0.007** per 1,000 tokens for both 480p and 720p. The number of tokens is given by (height of output video * width of output video * duration * 24) / 1024.",
+  "model_id": "d8tcljcregj2icc1nca0",
+  "reviewed_at": "2026-06-23T18:05:01.397Z",
+  "page_url": "https://fal.ai/models/bytedance/seedance-2.0/mini/text-to-video/api",
+  "harvested_at": "2026-12-10T06:10:26.652Z"
+ },
+ "seedance20-mini-i2v": {
+  "path": "bytedance/seedance-2.0/mini/image-to-video",
+  "alias": "seedance20",
+  "op": "mini-i2v",
+  "inputSchema": "Seedance2I2VMiniInput",
+  "required": [
+   "prompt",
+   "image_url"
+  ],
+  "properties": {
+   "end_user_id": {
+    "type": "anyOf",
+    "desc": "The unique user ID of the end user."
    },
    "prompt": {
     "type": "string",
     "desc": "The text prompt describing the desired motion and action for the video."
-   },
-   "codec": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "H264",
-     "H265"
-    ],
-    "default": "auto",
-    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
    },
    "aspect_ratio": {
     "type": "string",
@@ -805,14 +763,18 @@
     "default": "auto",
     "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to infer from the input image."
    },
-   "end_user_id": {
-    "type": "anyOf",
-    "desc": "The unique user ID of the end user."
+   "image_url": {
+    "type": "string",
+    "desc": "The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
    },
-   "generate_audio": {
+   "end_image_url": {
+    "type": "anyOf",
+    "desc": "The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
+   },
+   "return_last_frame": {
     "type": "boolean",
-    "default": true,
-    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+    "default": false,
+    "desc": "If true, also return the last frame of the generated video as an image."
    },
    "resolution": {
     "type": "string",
@@ -823,46 +785,20 @@
     "default": "720p",
     "desc": "Video resolution - 480p for faster generation, 720p for balance."
    },
-   "return_last_frame": {
-    "type": "boolean",
-    "default": false,
-    "desc": "If true, also return the last frame of the generated video as an image."
-   }
-  },
-  "output_schema": "Seedance2VideoOutput",
-  "pricing_text": "For every second of video generated, you will be charged roughly **$0.0721**/second for **480p** and **$0.1547**/second for **720p**.\n Actual cost calculations are based on token prices, with token costs being **$0.007** per **1,000** tokens for both **480p** and **720p**. The number of tokens is given by (height of output video * width of output video * duration * 24) / 1024.",
-  "model_id": "d8tdq0sregj3nnc1q9dg",
-  "reviewed_at": "2026-06-23T19:22:43.862Z",
-  "page_url": "https://fal.ai/models/bytedance/seedance-2.0/mini/image-to-video/api",
-  "harvested_at": "2026-12-07T07:33:50.057Z"
- },
- "seedance20-ref": {
-  "path": "bytedance/seedance-2.0/reference-to-video",
-  "alias": "seedance20",
-  "op": "ref",
-  "inputSchema": "Seedance2R2VInput",
-  "required": [
-   "prompt"
-  ],
-  "properties": {
-   "audio_urls": {
-    "type": "array",
-    "desc": "Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 3 files, combined duration must not exceed 15 seconds. Max 15 MB per file. At least one reference image or video is required."
-   },
-   "resolution": {
+   "codec": {
     "type": "string",
     "enum": [
-     "480p",
-     "720p",
-     "1080p",
-     "4k"
+     "auto",
+     "H264",
+     "H265"
     ],
-    "default": "720p",
-    "desc": "Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality."
+    "default": "auto",
+    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
    },
-   "image_urls": {
-    "type": "array",
-    "desc": "Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 9 images. Total files across all modalities must not exceed 12."
+   "generate_audio": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
    },
    "duration": {
     "type": "string",
@@ -883,16 +819,26 @@
     ],
     "default": "auto",
     "desc": "Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt."
-   },
-   "codec": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "H264",
-     "H265"
-    ],
-    "default": "auto",
-    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   }
+  },
+  "pricing_text": "For every second of video generated, you will be charged roughly **$0.0721**/second for **480p** and **$0.1547**/second for **720p**.\n Actual cost calculations are based on token prices, with token costs being **$0.007** per **1,000** tokens for both **480p** and **720p**. The number of tokens is given by (height of output video * width of output video * duration * 24) / 1024.",
+  "model_id": "d8tdq0sregj3nnc1q9dg",
+  "reviewed_at": "2026-06-23T19:22:43.862Z",
+  "page_url": "https://fal.ai/models/bytedance/seedance-2.0/mini/image-to-video/api",
+  "harvested_at": "2026-12-10T06:10:27.453Z"
+ },
+ "seedance20-ref": {
+  "path": "bytedance/seedance-2.0/reference-to-video",
+  "alias": "seedance20",
+  "op": "ref",
+  "inputSchema": "Seedance2R2VInput",
+  "required": [
+   "prompt"
+  ],
+  "properties": {
+   "end_user_id": {
+    "type": "anyOf",
+    "desc": "The unique user ID of the end user."
    },
    "prompt": {
     "type": "string",
@@ -912,58 +858,18 @@
     "default": "auto",
     "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide."
    },
-   "end_user_id": {
-    "type": "anyOf",
-    "desc": "The unique user ID of the end user."
-   },
    "video_urls": {
     "type": "array",
     "desc": "Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 3 videos, combined duration must be between 2 and 15 seconds, total size under 50 MB. Each video must be between ~480p (640x640) and ~720p (834x1112) in resolution."
    },
-   "generate_audio": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+   "image_urls": {
+    "type": "array",
+    "desc": "Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 9 images. Total files across all modalities must not exceed 12."
    },
    "return_last_frame": {
     "type": "boolean",
     "default": false,
     "desc": "If true, also return the last frame of the generated video as an image."
-   },
-   "bitrate_mode": {
-    "type": "string",
-    "enum": [
-     "standard",
-     "high"
-    ],
-    "default": "standard",
-    "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
-   }
-  },
-  "output_schema": "Seedance2VideoOutput",
-  "pricing_text": "Billing is calculated per 1,000 video tokens. At **480p, 720p and 1080p**, the rate is **$0.014 without video references** or **$0.0086016 with video references**. At **4K**, the corresponding rates are approximately **$0.008** and **$0.0048**. With video references, the reduced rate applies to the combined input and output video token usage; image references alone do not trigger this reduction. Provider-reported usage is used when available; otherwise, usage is estimated from resolution and combined video duration, subject to minimum usage rules. For example, **100,000 provider-reported tokens at 720p** cost **$1.40 without video references** or approximately **$0.8602 with video references**.",
-  "model_id": "d76mgtkregjcfn18u980",
-  "reviewed_at": "2026-04-01T18:48:22.239Z",
-  "page_url": "https://fal.ai/models/bytedance/seedance-2.0/reference-to-video/api",
-  "harvested_at": "2026-12-07T07:33:50.881Z"
- },
- "seedance25-t2v": {
-  "path": "bytedance/seedance-2.5/text-to-video",
-  "alias": "seedance25",
-  "op": "t2v",
-  "inputSchema": "Seedance2T2VInput",
-  "required": [
-   "prompt"
-  ],
-  "properties": {
-   "bitrate_mode": {
-    "type": "string",
-    "enum": [
-     "standard",
-     "high"
-    ],
-    "default": "standard",
-    "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
    },
    "resolution": {
     "type": "string",
@@ -976,28 +882,98 @@
     "default": "720p",
     "desc": "Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality."
    },
-   "end_user_id": {
-    "type": "anyOf",
-    "desc": "The unique user ID of the end user."
+   "bitrate_mode": {
+    "type": "string",
+    "enum": [
+     "standard",
+     "high"
+    ],
+    "default": "standard",
+    "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
    },
-   "aspect_ratio": {
+   "audio_urls": {
+    "type": "array",
+    "desc": "Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 3 files, combined duration must not exceed 15 seconds. Max 15 MB per file. At least one reference image or video is required."
+   },
+   "codec": {
     "type": "string",
     "enum": [
      "auto",
-     "21:9",
-     "16:9",
-     "4:3",
-     "1:1",
-     "3:4",
-     "9:16"
+     "H264",
+     "H265"
     ],
     "default": "auto",
-    "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide."
+    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
    },
+   "generate_audio": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+   },
+   "duration": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ],
+    "default": "auto",
+    "desc": "Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt."
+   }
+  },
+  "pricing_text": "Billing is calculated per 1,000 video tokens. At **480p, 720p and 1080p**, the rate is **$0.014 without video references** or **$0.0086016 with video references**. At **4K**, the corresponding rates are approximately **$0.008** and **$0.0048**. With video references, the reduced rate applies to the combined input and output video token usage; image references alone do not trigger this reduction. Provider-reported usage is used when available; otherwise, usage is estimated from resolution and combined video duration, subject to minimum usage rules. For example, **100,000 provider-reported tokens at 720p** cost **$1.40 without video references** or approximately **$0.8602 with video references**.",
+  "model_id": "d76mgtkregjcfn18u980",
+  "reviewed_at": "2026-04-01T18:48:22.239Z",
+  "page_url": "https://fal.ai/models/bytedance/seedance-2.0/reference-to-video/api",
+  "harvested_at": "2026-12-10T06:10:28.382Z"
+ },
+ "seedance25-t2v": {
+  "path": "bytedance/seedance-2.5/text-to-video",
+  "alias": "seedance25",
+  "op": "t2v",
+  "inputSchema": "Seedance2T2VInput",
+  "required": [
+   "prompt"
+  ],
+  "properties": {
    "return_last_frame": {
     "type": "boolean",
     "default": false,
     "desc": "If true, also return the last frame of the generated video as an image."
+   },
+   "prompt": {
+    "type": "string",
+    "desc": "The text prompt used to generate the video"
+   },
+   "draft": {
+    "type": "boolean",
+    "default": false,
+    "desc": "Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days."
+   },
+   "end_user_id": {
+    "type": "anyOf",
+    "desc": "The unique user ID of the end user."
+   },
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "480p",
+     "720p",
+     "1080p",
+     "4k"
+    ],
+    "default": "720p",
+    "desc": "Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality."
    },
    "duration": {
     "type": "string",
@@ -1034,19 +1010,33 @@
     "default": "auto",
     "desc": "Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt."
    },
-   "prompt": {
-    "type": "string",
-    "desc": "The text prompt used to generate the video"
-   },
-   "codec": {
+   "aspect_ratio": {
     "type": "string",
     "enum": [
      "auto",
-     "H264",
-     "H265"
+     "21:9",
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16"
     ],
     "default": "auto",
-    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+    "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide."
+   },
+   "generate_audio": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+   },
+   "bitrate_mode": {
+    "type": "string",
+    "enum": [
+     "standard",
+     "high"
+    ],
+    "default": "standard",
+    "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
    },
    "output_format": {
     "type": "string",
@@ -1057,23 +1047,22 @@
     "default": "mp4",
     "desc": "Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players."
    },
-   "draft": {
-    "type": "boolean",
-    "default": false,
-    "desc": "Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days."
-   },
-   "generate_audio": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+   "codec": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "H264",
+     "H265"
+    ],
+    "default": "auto",
+    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
    }
   },
-  "output_schema": "Seedance2VideoOutput",
   "pricing_text": "For 480p, your request will cost roughly **$0.2205** per second of generated video, for 720p, you will be charged roughly **$0.4730** per second of generated video, for 1080p, roughly **$1.164** per second of generated video, and for 4K, roughly **$1.840** per second of generated video. Your request will cost **$0.0214** per 1,000 tokens for 480p and 720p video, roughly **$0.0234** per 1,000 tokens for 1080p and **$0.0094** per 1,000 tokens for 4K. The number of tokens is roughly given by (height of output video * width of output video * (input video duration + output video duration) * 24) / 1024.",
   "model_id": "d9f8q6kregjcemelit00",
   "reviewed_at": "2026-07-20T21:03:22.667Z",
   "page_url": "https://fal.ai/models/bytedance/seedance-2.5/text-to-video/api",
-  "harvested_at": "2026-12-07T07:33:51.717Z"
+  "harvested_at": "2026-12-10T06:10:29.089Z"
  },
  "seedance25-i2v": {
   "path": "bytedance/seedance-2.5/image-to-video",
@@ -1084,14 +1073,23 @@
    "image_url"
   ],
   "properties": {
-   "bitrate_mode": {
+   "return_last_frame": {
+    "type": "boolean",
+    "default": false,
+    "desc": "If true, also return the last frame of the generated video as an image."
+   },
+   "prompt": {
+    "type": "anyOf",
+    "desc": "The text prompt describing the desired motion and action for the video."
+   },
+   "draft": {
+    "type": "boolean",
+    "default": false,
+    "desc": "Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days."
+   },
+   "image_url": {
     "type": "string",
-    "enum": [
-     "standard",
-     "high"
-    ],
-    "default": "standard",
-    "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
+    "desc": "The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
    },
    "end_image_url": {
     "type": "anyOf",
@@ -1107,19 +1105,6 @@
     ],
     "default": "720p",
     "desc": "Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality."
-   },
-   "end_user_id": {
-    "type": "anyOf",
-    "desc": "The unique user ID of the end user."
-   },
-   "image_url": {
-    "type": "string",
-    "desc": "The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB."
-   },
-   "return_last_frame": {
-    "type": "boolean",
-    "default": false,
-    "desc": "If true, also return the last frame of the generated video as an image."
    },
    "duration": {
     "type": "string",
@@ -1161,114 +1146,9 @@
     "default": "auto",
     "desc": "The aspect ratio of the generated video. Always \"auto\" for image-to-video"
    },
-   "prompt": {
+   "end_user_id": {
     "type": "anyOf",
-    "desc": "The text prompt describing the desired motion and action for the video."
-   },
-   "codec": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "H264",
-     "H265"
-    ],
-    "default": "auto",
-    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
-   },
-   "output_format": {
-    "type": "string",
-    "enum": [
-     "mp4",
-     "mov"
-    ],
-    "default": "mp4",
-    "desc": "Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players."
-   },
-   "draft": {
-    "type": "boolean",
-    "default": false,
-    "desc": "Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days."
-   },
-   "generate_audio": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
-   }
-  },
-  "output_schema": "Seedance2VideoOutput",
-  "pricing_text": "For 480p, your request will cost roughly **$0.2205** per second of generated video, for 720p, you will be charged roughly **$0.4730** per second of generated video, for 1080p, roughly **$1.164** per second of generated video, and for 4K, roughly **$1.840** per second of generated video. Your request will cost **$0.0214** per 1,000 tokens for 480p and 720p video, roughly **$0.0234** per 1,000 tokens for 1080p and **$0.0094** per 1,000 tokens for 4K. The number of tokens is roughly given by (height of output video * width of output video * (input video duration + output video duration) * 24) / 1024.",
-  "model_id": "d9f8prkregjd60ulhv1g",
-  "reviewed_at": "2026-07-20T21:02:38.001Z",
-  "page_url": "https://fal.ai/models/bytedance/seedance-2.5/image-to-video/api",
-  "harvested_at": "2026-12-07T07:33:52.421Z"
- },
- "seedance25-ref": {
-  "path": "bytedance/seedance-2.5/reference-to-video",
-  "alias": "seedance25",
-  "op": "ref",
-  "inputSchema": "Seedance2R2VInput",
-  "required": [],
-  "properties": {
-   "image_urls": {
-    "type": "array",
-    "desc": "Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 30 images. Total files across all modalities must not exceed 50."
-   },
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "480p",
-     "720p",
-     "1080p",
-     "4k"
-    ],
-    "default": "720p",
-    "desc": "Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality."
-   },
-   "aspect_ratio": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "21:9",
-     "16:9",
-     "4:3",
-     "1:1",
-     "3:4",
-     "9:16"
-    ],
-    "default": "auto",
-    "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide."
-   },
-   "return_last_frame": {
-    "type": "boolean",
-    "default": false,
-    "desc": "If true, also return the last frame of the generated video as an image."
-   },
-   "audio_urls": {
-    "type": "array",
-    "desc": "Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 10 files. Each file must be 1.8 to 30.2 seconds and no larger than 15 MB; combined duration must not exceed 30.2 seconds."
-   },
-   "task": {
-    "type": "string",
-    "enum": [
-     "auto",
-     "reference",
-     "editing",
-     "extension"
-    ],
-    "default": "reference",
-    "desc": "The type of video generation task. Reference uses the supplied media as guidance. Editing modifies a reference video and automatically coerces aspect_ratio and duration to auto. Extension continues a reference video and automatically coerces aspect_ratio to auto. Auto leaves the task type unset so the model decides it from the prompt and references."
-   },
-   "prompt": {
-    "type": "anyOf",
-    "desc": "The text prompt used to generate the video."
-   },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed for reproducibility. Note that results may still vary slightly even with the same seed."
-   },
-   "video_urls": {
-    "type": "array",
-    "desc": "Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 10 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. An extension with a single video accepts up to 120 seconds; only its last 30.2 seconds are sent to the model. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS."
+    "desc": "The unique user ID of the end user."
    },
    "bitrate_mode": {
     "type": "string",
@@ -1279,9 +1159,52 @@
     "default": "standard",
     "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
    },
-   "end_user_id": {
+   "generate_audio": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+   },
+   "output_format": {
+    "type": "string",
+    "enum": [
+     "mp4",
+     "mov"
+    ],
+    "default": "mp4",
+    "desc": "Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players."
+   },
+   "codec": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "H264",
+     "H265"
+    ],
+    "default": "auto",
+    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   }
+  },
+  "pricing_text": "For 480p, your request will cost roughly **$0.2205** per second of generated video, for 720p, you will be charged roughly **$0.4730** per second of generated video, for 1080p, roughly **$1.164** per second of generated video, and for 4K, roughly **$1.840** per second of generated video. Your request will cost **$0.0214** per 1,000 tokens for 480p and 720p video, roughly **$0.0234** per 1,000 tokens for 1080p and **$0.0094** per 1,000 tokens for 4K. The number of tokens is roughly given by (height of output video * width of output video * (input video duration + output video duration) * 24) / 1024.",
+  "model_id": "d9f8prkregjd60ulhv1g",
+  "reviewed_at": "2026-07-20T21:02:38.001Z",
+  "page_url": "https://fal.ai/models/bytedance/seedance-2.5/image-to-video/api",
+  "harvested_at": "2026-12-10T06:10:29.777Z"
+ },
+ "seedance25-ref": {
+  "path": "bytedance/seedance-2.5/reference-to-video",
+  "alias": "seedance25",
+  "op": "ref",
+  "inputSchema": "Seedance2R2VInput",
+  "required": [],
+  "properties": {
+   "prompt": {
     "type": "anyOf",
-    "desc": "The unique user ID of the end user."
+    "desc": "The text prompt used to generate the video."
+   },
+   "draft": {
+    "type": "boolean",
+    "default": false,
+    "desc": "Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days."
    },
    "duration": {
     "type": "string",
@@ -1318,15 +1241,65 @@
     "default": "auto",
     "desc": "Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt."
    },
-   "codec": {
+   "video_urls": {
+    "type": "array",
+    "desc": "Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 10 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. An extension with a single video accepts up to 120 seconds; only its last 30.2 seconds are sent to the model. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS."
+   },
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed for reproducibility. Note that results may still vary slightly even with the same seed."
+   },
+   "return_last_frame": {
+    "type": "boolean",
+    "default": false,
+    "desc": "If true, also return the last frame of the generated video as an image."
+   },
+   "image_urls": {
+    "type": "array",
+    "desc": "Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 30 images. Total files across all modalities must not exceed 50."
+   },
+   "end_user_id": {
+    "type": "anyOf",
+    "desc": "The unique user ID of the end user."
+   },
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "480p",
+     "720p",
+     "1080p",
+     "4k"
+    ],
+    "default": "720p",
+    "desc": "Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality."
+   },
+   "aspect_ratio": {
     "type": "string",
     "enum": [
      "auto",
-     "H264",
-     "H265"
+     "21:9",
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16"
     ],
     "default": "auto",
-    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+    "desc": "The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide."
+   },
+   "generate_audio": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+   },
+   "bitrate_mode": {
+    "type": "string",
+    "enum": [
+     "standard",
+     "high"
+    ],
+    "default": "standard",
+    "desc": "Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate."
    },
    "output_format": {
     "type": "string",
@@ -1337,23 +1310,37 @@
     "default": "mp4",
     "desc": "Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players."
    },
-   "draft": {
-    "type": "boolean",
-    "default": false,
-    "desc": "Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days."
+   "task": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "reference",
+     "editing",
+     "extension"
+    ],
+    "default": "reference",
+    "desc": "The type of video generation task. Reference uses the supplied media as guidance. Editing modifies a reference video and automatically coerces aspect_ratio and duration to auto. Extension continues a reference video and automatically coerces aspect_ratio to auto. Auto leaves the task type unset so the model decides it from the prompt and references."
    },
-   "generate_audio": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not."
+   "codec": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "H264",
+     "H265"
+    ],
+    "default": "auto",
+    "desc": "'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively."
+   },
+   "audio_urls": {
+    "type": "array",
+    "desc": "Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 10 files. Each file must be 1.8 to 30.2 seconds and no larger than 15 MB; combined duration must not exceed 30.2 seconds."
    }
   },
-  "output_schema": "Seedance2VideoOutput",
   "pricing_text": "For 480p, your request will cost roughly **$0.2205** per second of generated video, for 720p roughly **$0.4730**, for 1080p roughly **$1.164**, and for 4K roughly **$1.840** per second of generated video. Your request will cost **$0.0214** per 1,000 tokens for 480p and 720p video, roughly **$0.0234** per 1,000 tokens for 1080p and **$0.0094** per 1,000 tokens for 4K. The number of tokens is roughly given by (height of output video * width of output video * (input video duration + output video duration) * 24) / 1024. If any video reference is provided, the whole request is billed at **$0.0128** per 1,000 tokens for 480p and 720p, **$0.0140** for 1080p and **$0.0058** for 4K, and you are charged for both input and output video duration.",
   "model_id": "d9f8qokregjd60ellel0",
   "reviewed_at": "2026-07-20T21:04:34.821Z",
   "page_url": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/api",
-  "harvested_at": "2026-12-07T07:33:53.048Z"
+  "harvested_at": "2026-12-10T06:10:30.402Z"
  },
  "seedance25-draft-complete": {
   "path": "bytedance/seedance-2.5/draft/complete",
@@ -1364,6 +1351,19 @@
    "draft_id"
   ],
   "properties": {
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "1080p",
+     "4k"
+    ],
+    "default": "1080p",
+    "desc": "Resolution of the completed video: 1080p or 4k."
+   },
+   "draft_id": {
+    "type": "string",
+    "desc": "The draft_id returned with draft enabled. Valid for 14 days and only for the original caller."
+   },
    "codec": {
     "type": "string",
     "enum": [
@@ -1382,27 +1382,13 @@
     ],
     "default": "mp4",
     "desc": "Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players."
-   },
-   "draft_id": {
-    "type": "string",
-    "desc": "The draft_id returned with draft enabled. Valid for 14 days and only for the original caller."
-   },
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "1080p",
-     "4k"
-    ],
-    "default": "1080p",
-    "desc": "Resolution of the completed video: 1080p or 4k."
    }
   },
-  "output_schema": "Seedance2VideoOutput",
   "pricing_text": "Your request will cost roughly **$1.164** per second of generated video for 1080p and roughly **$1.840** per second for 4K. Your request will cost roughly **$0.0234** per 1,000 tokens for 1080p video and **$0.0094** per 1,000 tokens for 4K video. The number of tokens is roughly given by (height of output video * width of output video * (input video duration + output video duration) * 24) / 1024. If the draft used a video input, the whole request is billed at **$0.0140** per 1,000 tokens for 1080p and **$0.0058** for 4K, and you are charged for both input and output video duration. Completion is billed in addition to the 480p draft, at the full 1080p or 4K rate.",
   "model_id": "dar2bksregjclu9og7jg",
   "reviewed_at": "2026-09-25T07:42:11.289Z",
   "page_url": "https://fal.ai/models/bytedance/seedance-2.5/draft/complete/api",
-  "harvested_at": "2026-12-07T07:33:53.817Z"
+  "harvested_at": "2026-12-10T06:10:31.107Z"
  },
  "h3-t2v": {
   "path": "minimax/h3/text-to-video",
@@ -1413,13 +1399,19 @@
    "prompt"
   ],
   "properties": {
+   "duration": {
+    "type": "integer",
+    "default": 5,
+    "desc": "The duration of the video in seconds."
+   },
    "prompt": {
     "type": "string",
     "desc": "Text prompt for video generation"
    },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed. A random seed is selected when omitted."
+   "sync_mode": {
+    "type": "boolean",
+    "default": false,
+    "desc": "Return the generated video as base64 instead of a CDN URL."
    },
    "resolution": {
     "type": "string",
@@ -1431,11 +1423,6 @@
     ],
     "default": "2K",
     "desc": "The resolution of the generated video. 480P and 768P are native generation modes; 2K and 4K upscale a 768P base result."
-   },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "If set to true, the safety checker will be enabled."
    },
    "aspect_ratio": {
     "type": "string",
@@ -1450,32 +1437,30 @@
     "default": "16:9",
     "desc": "The aspect ratio of the generated video."
    },
-   "duration": {
-    "type": "integer",
-    "default": 5,
-    "desc": "The duration of the video in seconds."
+   "target_audio_url": {
+    "type": "anyOf",
+    "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI."
    },
    "prompt_expansion_mode": {
     "type": "anyOf",
     "default": "balanced",
     "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'fast' returns in about a second. 'balanced' picks per request. 'quality' spends up to ~30s on a richer prompt."
    },
-   "target_audio_url": {
-    "type": "anyOf",
-    "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI."
-   },
-   "sync_mode": {
+   "enable_safety_checker": {
     "type": "boolean",
-    "default": false,
-    "desc": "Return the generated video as base64 instead of a CDN URL."
+    "default": true,
+    "desc": "If set to true, the safety checker will be enabled."
+   },
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed. A random seed is selected when omitted."
    }
   },
-  "output_schema": "TextToVideoHailuo03Output",
   "pricing_text": "Video costs **$0.05** per second at **480p**, **$0.06** per second at **768p**, **$0.13** per second at **2K** and **$0.16** per second at **4K**.",
   "model_id": "d9m3htsregjclo97loh0",
   "reviewed_at": "2026-07-31T05:56:07.158Z",
   "page_url": "https://fal.ai/models/minimax/h3/text-to-video/api",
-  "harvested_at": "2026-12-07T07:33:54.665Z"
+  "harvested_at": "2026-12-10T06:10:31.795Z"
  },
  "h3-i2v": {
   "path": "minimax/h3/image-to-video",
@@ -1486,29 +1471,9 @@
    "prompt"
   ],
   "properties": {
-   "end_image_url": {
+   "image_url": {
     "type": "anyOf",
-    "desc": "Optional URL of the image to use as the last frame. It may be provided alone for end-only keyframe generation; in that case the output canvas follows this image."
-   },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed. A random seed is selected when omitted."
-   },
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "480P",
-     "768P",
-     "2K",
-     "4K"
-    ],
-    "default": "2K",
-    "desc": "The resolution of the generated video. 480P and 768P are native generation modes; 2K and 4K upscale a 768P base result."
-   },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "If set to true, the safety checker will be enabled."
+    "desc": "Optional URL of the image to use as the first frame. When provided, the output canvas follows this image. If only end_image_url is provided, the canvas follows that last frame instead. If both images are omitted, the request is handled as text-to-video (16:9 by default)."
    },
    "prompt": {
     "type": "string",
@@ -1519,48 +1484,14 @@
     "default": 5,
     "desc": "The duration of the video in seconds."
    },
-   "image_url": {
+   "end_image_url": {
     "type": "anyOf",
-    "desc": "Optional URL of the image to use as the first frame. When provided, the output canvas follows this image. If only end_image_url is provided, the canvas follows that last frame instead. If both images are omitted, the request is handled as text-to-video (16:9 by default)."
-   },
-   "target_audio_url": {
-    "type": "anyOf",
-    "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI."
+    "desc": "Optional URL of the image to use as the last frame. It may be provided alone for end-only keyframe generation; in that case the output canvas follows this image."
    },
    "sync_mode": {
     "type": "boolean",
     "default": false,
     "desc": "Return the generated video as base64 instead of a CDN URL."
-   },
-   "prompt_expansion_mode": {
-    "type": "anyOf",
-    "default": "balanced",
-    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'fast' returns in about a second. 'balanced' picks per request. 'quality' spends up to ~30s on a richer prompt."
-   }
-  },
-  "output_schema": "ImageToVideoHailuo03Output",
-  "pricing_text": "Video costs **$0.05** per second at **480p**, **$0.06** per second at **768p**, **$0.13** per second at **2K** and **$0.16** per second at **4K**.",
-  "model_id": "d9m3hbsregjc6v97lejg",
-  "reviewed_at": "2026-07-31T05:54:55.532Z",
-  "page_url": "https://fal.ai/models/minimax/h3/image-to-video/api",
-  "harvested_at": "2026-12-07T07:33:55.486Z"
- },
- "h3-ref": {
-  "path": "minimax/h3/reference-to-video",
-  "alias": "h3",
-  "op": "ref",
-  "inputSchema": "ReferenceToVideoHailuo03Input",
-  "required": [
-   "prompt"
-  ],
-  "properties": {
-   "prompt": {
-    "type": "string",
-    "desc": "Text prompt for video generation. Refer to reference assets by their modality and order in the reference lists: Image 1, Image 2, Video 1, Audio 1, and so on."
-   },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed. A random seed is selected when omitted."
    },
    "resolution": {
     "type": "string",
@@ -1573,10 +1504,77 @@
     "default": "2K",
     "desc": "The resolution of the generated video. 480P and 768P are native generation modes; 2K and 4K upscale a 768P base result."
    },
+   "target_audio_url": {
+    "type": "anyOf",
+    "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI."
+   },
+   "prompt_expansion_mode": {
+    "type": "anyOf",
+    "default": "balanced",
+    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'fast' returns in about a second. 'balanced' picks per request. 'quality' spends up to ~30s on a richer prompt."
+   },
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed. A random seed is selected when omitted."
+   },
    "enable_safety_checker": {
     "type": "boolean",
     "default": true,
     "desc": "If set to true, the safety checker will be enabled."
+   }
+  },
+  "pricing_text": "Video costs **$0.05** per second at **480p**, **$0.06** per second at **768p**, **$0.13** per second at **2K** and **$0.16** per second at **4K**.",
+  "model_id": "d9m3hbsregjc6v97lejg",
+  "reviewed_at": "2026-07-31T05:54:55.532Z",
+  "page_url": "https://fal.ai/models/minimax/h3/image-to-video/api",
+  "harvested_at": "2026-12-10T06:10:32.672Z"
+ },
+ "h3-ref": {
+  "path": "minimax/h3/reference-to-video",
+  "alias": "h3",
+  "op": "ref",
+  "inputSchema": "ReferenceToVideoHailuo03Input",
+  "required": [
+   "prompt"
+  ],
+  "properties": {
+   "duration": {
+    "type": "integer",
+    "default": 5,
+    "desc": "The duration of the video in seconds."
+   },
+   "prompt": {
+    "type": "string",
+    "desc": "Text prompt for video generation. Refer to reference assets by their modality and order in the reference lists: Image 1, Image 2, Video 1, Audio 1, and so on."
+   },
+   "sync_mode": {
+    "type": "boolean",
+    "default": false,
+    "desc": "Return the generated video as base64 instead of a CDN URL."
+   },
+   "reference_image_urls": {
+    "type": "array",
+    "desc": "URLs of subject/style reference images, referenced in the prompt as Image 1, Image 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files."
+   },
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "480P",
+     "768P",
+     "2K",
+     "4K"
+    ],
+    "default": "2K",
+    "desc": "The resolution of the generated video. 480P and 768P are native generation modes; 2K and 4K upscale a 768P base result."
+   },
+   "target_audio_url": {
+    "type": "anyOf",
+    "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Cannot be combined with reference audio. Longer clips are trimmed to the generated video's length, keeping the beginning; shorter clips are padded with silence. The clip is resampled to 32 kHz stereo and replaces the output soundtrack without changing playback speed. Accepts an HTTP(S) URL or a base64 data URI."
+   },
+   "prompt_expansion_mode": {
+    "type": "anyOf",
+    "default": "balanced",
+    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'fast' returns in about a second. 'balanced' picks per request. 'quality' spends up to ~30s on a richer prompt."
    },
    "aspect_ratio": {
     "type": "string",
@@ -1592,44 +1590,29 @@
     "default": "adaptive",
     "desc": "The aspect ratio of the generated video."
    },
-   "reference_video_urls": {
-    "type": "array",
-    "desc": "URLs of motion/reference video clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Video 1, Video 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files."
+   "enable_safety_checker": {
+    "type": "boolean",
+    "default": true,
+    "desc": "If set to true, the safety checker will be enabled."
    },
-   "duration": {
-    "type": "integer",
-    "default": 5,
-    "desc": "The duration of the video in seconds."
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed. A random seed is selected when omitted."
    },
    "reference_audio_urls": {
     "type": "array",
     "desc": "URLs of reference audio clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Audio 1, Audio 2, and so on. Images, videos, and audio can be provided individually or together. Reference images, videos, and audio clips must add up to at most 12 files."
    },
-   "target_audio_url": {
-    "type": "anyOf",
-    "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Cannot be combined with reference audio. Longer clips are trimmed to the generated video's length, keeping the beginning; shorter clips are padded with silence. The clip is resampled to 32 kHz stereo and replaces the output soundtrack without changing playback speed. Accepts an HTTP(S) URL or a base64 data URI."
-   },
-   "sync_mode": {
-    "type": "boolean",
-    "default": false,
-    "desc": "Return the generated video as base64 instead of a CDN URL."
-   },
-   "prompt_expansion_mode": {
-    "type": "anyOf",
-    "default": "balanced",
-    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'fast' returns in about a second. 'balanced' picks per request. 'quality' spends up to ~30s on a richer prompt."
-   },
-   "reference_image_urls": {
+   "reference_video_urls": {
     "type": "array",
-    "desc": "URLs of subject/style reference images, referenced in the prompt as Image 1, Image 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files."
+    "desc": "URLs of motion/reference video clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Video 1, Video 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files."
    }
   },
-  "output_schema": "ReferenceToVideoHailuo03Output",
   "pricing_text": "Video costs **$0.05** per second at **480p**, **$0.06** per second at **768p**, **$0.13** per second at **2K** and **$0.16** per second at **4K**; the first **5** reference images are free and each additional image costs **$0.08**.",
   "model_id": "d9m3hesregjcq997lfh0",
   "reviewed_at": "2026-07-31T05:55:07.987Z",
   "page_url": "https://fal.ai/models/minimax/h3/reference-to-video/api",
-  "harvested_at": "2026-12-07T07:33:56.187Z"
+  "harvested_at": "2026-12-10T06:10:33.658Z"
  },
  "h3-max-t2v": {
   "path": "minimax/h3-max/text-to-video",
@@ -1641,38 +1624,32 @@
    "prompt_expansion_mode"
   ],
   "properties": {
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed. A random seed is selected when omitted."
+   },
    "target_audio_url": {
     "type": "anyOf",
     "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI."
-   },
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "480P",
-     "768P",
-     "1080P"
-    ],
-    "default": "768P",
-    "desc": "The native generation resolution, or 1080P latent refinement from a native 768P source."
-   },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "If set to true, the safety checker will be enabled."
    },
    "duration": {
     "type": "number",
     "default": 5,
     "desc": "Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url."
    },
+   "prompt": {
+    "type": "string",
+    "desc": "Text prompt for video generation"
+   },
+   "sync_mode": {
+    "type": "boolean",
+    "default": false,
+    "desc": "Return the generated video as base64 instead of a CDN URL."
+   },
    "prompt_expansion_mode": {
     "type": "string",
     "default": "balanced",
     "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt."
-   },
-   "prompt": {
-    "type": "string",
-    "desc": "Text prompt for video generation"
    },
    "aspect_ratio": {
     "type": "string",
@@ -1687,22 +1664,27 @@
     "default": "16:9",
     "desc": "The aspect ratio of the generated video."
    },
-   "sync_mode": {
+   "enable_safety_checker": {
     "type": "boolean",
-    "default": false,
-    "desc": "Return the generated video as base64 instead of a CDN URL."
+    "default": true,
+    "desc": "If set to true, the safety checker will be enabled."
    },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed. A random seed is selected when omitted."
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "480P",
+     "768P",
+     "1080P"
+    ],
+    "default": "768P",
+    "desc": "The native generation resolution, or 1080P latent refinement from a native 768P source."
    }
   },
-  "output_schema": "TurboTextToVideoHailuo03Output",
-  "pricing_text": "Billing is calculated per second of video generated. Through **October 31, 2026**, the **35%** promotional discount applies: **$0.0325** at **480p**, **$0.052** at **768p**, and **$0.104** at **1080p** per second. From **November 1 through November 15, 2026**, get **30% off** standard rates: **$0.035** at **480p**, **$0.056** at **768p**, and **$0.112** at **1080p** per second. During the November promotion, **5 seconds** of video at **768p** costs **$0.28**. From **November 16, 2026**, standard rates are **$0.05**, **$0.08**, and **$0.16** per second at **480p**, **768p**, and **1080p**, respectively. Contact your sales representative to discuss permanent discounted pricing.",
+  "pricing_text": "Billing is calculated per second of generated video. Video costs **$0.05** per second at **480p**, **$0.08** per second at **768p** and **$0.16** per second at **1080p**. A **5-second** video at **768p** costs **$0.40**.",
   "model_id": "da5j8ccregja812b831g",
   "reviewed_at": "2026-08-23T17:56:01.222Z",
   "page_url": "https://fal.ai/models/minimax/h3-max/text-to-video/api",
-  "harvested_at": "2026-12-07T07:33:57.016Z"
+  "harvested_at": "2026-12-10T06:10:34.478Z"
  },
  "h3-max-i2v": {
   "path": "minimax/h3-max/image-to-video",
@@ -1714,9 +1696,41 @@
    "prompt_expansion_mode"
   ],
   "properties": {
+   "image_url": {
+    "type": "anyOf",
+    "desc": "Optional URL of the image to use as the first frame. When provided, the output canvas follows this image. If only end_image_url is provided, the canvas follows that last frame instead. If both images are omitted, the request is handled as text-to-video (16:9 by default)."
+   },
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed. A random seed is selected when omitted."
+   },
    "target_audio_url": {
     "type": "anyOf",
     "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI."
+   },
+   "duration": {
+    "type": "number",
+    "default": 5,
+    "desc": "Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url."
+   },
+   "prompt": {
+    "type": "string",
+    "desc": "Text prompt for video generation"
+   },
+   "sync_mode": {
+    "type": "boolean",
+    "default": false,
+    "desc": "Return the generated video as base64 instead of a CDN URL."
+   },
+   "prompt_expansion_mode": {
+    "type": "string",
+    "default": "balanced",
+    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt."
+   },
+   "enable_safety_checker": {
+    "type": "boolean",
+    "default": true,
+    "desc": "If set to true, the safety checker will be enabled."
    },
    "resolution": {
     "type": "string",
@@ -1731,46 +1745,13 @@
    "end_image_url": {
     "type": "anyOf",
     "desc": "Optional URL of the image to use as the last frame. It may be provided alone for end-only keyframe generation; in that case the output canvas follows this image."
-   },
-   "duration": {
-    "type": "number",
-    "default": 5,
-    "desc": "Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url."
-   },
-   "prompt_expansion_mode": {
-    "type": "string",
-    "default": "balanced",
-    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt."
-   },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "If set to true, the safety checker will be enabled."
-   },
-   "prompt": {
-    "type": "string",
-    "desc": "Text prompt for video generation"
-   },
-   "sync_mode": {
-    "type": "boolean",
-    "default": false,
-    "desc": "Return the generated video as base64 instead of a CDN URL."
-   },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed. A random seed is selected when omitted."
-   },
-   "image_url": {
-    "type": "anyOf",
-    "desc": "Optional URL of the image to use as the first frame. When provided, the output canvas follows this image. If only end_image_url is provided, the canvas follows that last frame instead. If both images are omitted, the request is handled as text-to-video (16:9 by default)."
    }
   },
-  "output_schema": "TurboImageToVideoHailuo03Output",
-  "pricing_text": "Billing is calculated per second of video generated. Through **October 31, 2026**, the **35%** promotional discount applies: **$0.0325** at **480p**, **$0.052** at **768p**, and **$0.104** at **1080p** per second. From **November 1 through November 15, 2026**, get **30% off** standard rates: **$0.035** at **480p**, **$0.056** at **768p**, and **$0.112** at **1080p** per second. During the November promotion, **5 seconds** of video at **768p** costs **$0.28**. From **November 16, 2026**, standard rates are **$0.05**, **$0.08**, and **$0.16** per second at **480p**, **768p**, and **1080p**, respectively. Contact your sales representative to discuss permanent discounted pricing.",
+  "pricing_text": "Billing is calculated per second of generated video. Video costs **$0.05** per second at **480p**, **$0.08** per second at **768p** and **$0.16** per second at **1080p**. A **5-second** video at **768p** costs **$0.40**.",
   "model_id": "da5jancregjau9ibc0og",
   "reviewed_at": "2026-08-23T18:01:01.388Z",
   "page_url": "https://fal.ai/models/minimax/h3-max/image-to-video/api",
-  "harvested_at": "2026-12-07T07:33:57.812Z"
+  "harvested_at": "2026-12-10T06:10:35.379Z"
  },
  "h3-max-ref": {
   "path": "minimax/h3-max/reference-to-video",
@@ -1782,70 +1763,26 @@
    "prompt_expansion_mode"
   ],
   "properties": {
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "480P",
-     "768P",
-     "1080P"
-    ],
-    "default": "768P",
-    "desc": "The native generation resolution, or 1080P latent refinement from a native 768P source."
-   },
-   "reference_conditions": {
-    "type": "array",
-    "desc": "Ordered reference list; cross-modality order is semantic and is preserved end-to-end. Do not combine with reference_*_urls."
-   },
-   "end_image_url": {
+   "target_audio_url": {
     "type": "anyOf",
-    "desc": "Optional URL of the image to use as the last frame. The video ends exactly on this image."
-   },
-   "middle_frame_time": {
-    "type": "anyOf",
-    "desc": "Target time for the middle image, in seconds from the start. Rounded to the nearest frame at 24 fps; it must fall strictly between the first and last frames of the requested duration. Requires middle_image_url."
-   },
-   "prompt_expansion_mode": {
-    "type": "string",
-    "default": "balanced",
-    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt."
-   },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed. A random seed is selected when omitted."
+    "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Cannot be combined with reference audio. Longer clips are trimmed to the generated video's length, keeping the beginning; shorter clips are padded with silence. The clip is resampled to 32 kHz stereo and replaces the output soundtrack without changing playback speed. Accepts an HTTP(S) URL or a base64 data URI."
    },
    "middle_image_url": {
     "type": "anyOf",
     "desc": "Optional image to guide the video at middle_frame_time. Requires start and end images and native 480P or 768P resolution."
    },
-   "target_audio_url": {
-    "type": "anyOf",
-    "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Cannot be combined with reference audio. Longer clips are trimmed to the generated video's length, keeping the beginning; shorter clips are padded with silence. The clip is resampled to 32 kHz stereo and replaces the output soundtrack without changing playback speed. Accepts an HTTP(S) URL or a base64 data URI."
-   },
-   "reference_audio_urls": {
-    "type": "array",
-    "desc": "URLs of reference audio clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Audio 1, Audio 2, and so on. Images, videos, and audio can be provided individually or together. Reference images, videos, and audio clips must add up to at most 12 files."
+   "prompt": {
+    "type": "string",
+    "desc": "Text prompt for video generation. Refer to reference assets by their modality and order in the reference lists: Image 1, Image 2, Video 1, Audio 1, and so on."
    },
    "reference_image_urls": {
     "type": "array",
     "desc": "URLs of subject/style reference images, referenced in the prompt as Image 1, Image 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files."
    },
-   "enable_safety_checker": {
+   "sync_mode": {
     "type": "boolean",
-    "default": true,
-    "desc": "If set to true, the safety checker will be enabled."
-   },
-   "reference_video_urls": {
-    "type": "array",
-    "desc": "URLs of motion/reference video clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Video 1, Video 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files."
-   },
-   "duration": {
-    "type": "number",
-    "default": 5,
-    "desc": "Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url."
-   },
-   "prompt": {
-    "type": "string",
-    "desc": "Text prompt for video generation. Refer to reference assets by their modality and order in the reference lists: Image 1, Image 2, Video 1, Audio 1, and so on."
+    "default": false,
+    "desc": "Return the generated video as base64 instead of a CDN URL."
    },
    "aspect_ratio": {
     "type": "string",
@@ -1861,22 +1798,65 @@
     "default": "adaptive",
     "desc": "The aspect ratio of the generated video."
    },
-   "sync_mode": {
-    "type": "boolean",
-    "default": false,
-    "desc": "Return the generated video as base64 instead of a CDN URL."
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "480P",
+     "768P",
+     "1080P"
+    ],
+    "default": "768P",
+    "desc": "The native generation resolution, or 1080P latent refinement from a native 768P source."
+   },
+   "end_image_url": {
+    "type": "anyOf",
+    "desc": "Optional URL of the image to use as the last frame. The video ends exactly on this image."
    },
    "image_url": {
     "type": "anyOf",
     "desc": "Optional URL of the image to use as the first frame. The video opens exactly on this image while the references keep the subjects consistent; the output canvas follows this image."
+   },
+   "reference_conditions": {
+    "type": "array",
+    "desc": "Ordered reference list; cross-modality order is semantic and is preserved end-to-end. Do not combine with reference_*_urls."
+   },
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed. A random seed is selected when omitted."
+   },
+   "middle_frame_time": {
+    "type": "anyOf",
+    "desc": "Target time for the middle image, in seconds from the start. Rounded to the nearest frame at 24 fps; it must fall strictly between the first and last frames of the requested duration. Requires middle_image_url."
+   },
+   "duration": {
+    "type": "number",
+    "default": 5,
+    "desc": "Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url."
+   },
+   "reference_video_urls": {
+    "type": "array",
+    "desc": "URLs of motion/reference video clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Video 1, Video 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files."
+   },
+   "prompt_expansion_mode": {
+    "type": "string",
+    "default": "balanced",
+    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt."
+   },
+   "enable_safety_checker": {
+    "type": "boolean",
+    "default": true,
+    "desc": "If set to true, the safety checker will be enabled."
+   },
+   "reference_audio_urls": {
+    "type": "array",
+    "desc": "URLs of reference audio clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Audio 1, Audio 2, and so on. Images, videos, and audio can be provided individually or together. Reference images, videos, and audio clips must add up to at most 12 files."
    }
   },
-  "output_schema": "TurboReferenceToVideoHailuo03Output",
-  "pricing_text": "$131",
+  "pricing_text": "$13b",
   "model_id": "da9ge34regj2f98ltgag",
   "reviewed_at": "2026-08-29T16:21:32.325Z",
   "page_url": "https://fal.ai/models/minimax/h3-max/reference-to-video/api",
-  "harvested_at": "2026-12-07T07:33:58.772Z"
+  "harvested_at": "2026-12-10T06:10:36.317Z"
  },
  "h3-max-extend": {
   "path": "minimax/h3-max/extend-video",
@@ -1888,39 +1868,13 @@
    "prompt"
   ],
   "properties": {
-   "enable_prompt_expansion": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Automatically enhance the prompt using the source video to help keep the continuation consistent. May increase processing time."
-   },
-   "resolution": {
+   "video_url": {
     "type": "string",
-    "enum": [
-     "480P",
-     "768P",
-     "1080P",
-     "2K"
-    ],
-    "default": "768P",
-    "desc": "Output video resolution."
+    "desc": "URL of the video to extend. Must be 1.625 s to 60 s long, up to 50 MB, aspect ratio between 0.4 and 2.5."
    },
-   "reference_audio_urls": {
-    "type": "array",
-    "desc": "Optional audio references for the continuation (2–15 seconds each, 15 seconds combined). The full extended video retains its original source soundtrack, and its ending still conditions the transition. These clips guide the newly generated audio instead of using that soundtrack as an audio reference. Assign each clip a role in the prompt, such as 'Audio 1 for the voice' and 'Audio 2 for background music'."
-   },
-   "output": {
-    "type": "string",
-    "enum": [
-     "extended",
-     "continuation"
-    ],
-    "default": "extended",
-    "desc": "'extended' returns the source and new footage as one video. 'continuation' returns a clip that starts with a 1.625-second repeat of the source's ending, then shows the new footage."
-   },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Moderate the source video and the prompt."
+   "seed": {
+    "type": "anyOf",
+    "desc": "Seed for the continuation. Random when omitted."
    },
    "duration": {
     "type": "number",
@@ -1945,21 +1899,46 @@
     "default": "auto",
     "desc": "Output aspect ratio. 'auto' follows the source video. Other values crop the video to fit the selected ratio."
    },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Seed for the continuation. Random when omitted."
+   "enable_prompt_expansion": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Automatically enhance the prompt using the source video to help keep the continuation consistent. May increase processing time."
    },
-   "video_url": {
+   "enable_safety_checker": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Moderate the source video and the prompt."
+   },
+   "resolution": {
     "type": "string",
-    "desc": "URL of the video to extend. Must be 1.625 s to 60 s long, up to 50 MB, aspect ratio between 0.4 and 2.5."
+    "enum": [
+     "480P",
+     "768P",
+     "1080P",
+     "2K"
+    ],
+    "default": "768P",
+    "desc": "Output video resolution."
+   },
+   "reference_audio_urls": {
+    "type": "array",
+    "desc": "Optional audio references for the continuation (2–15 seconds each, 15 seconds combined). The full extended video retains its original source soundtrack, and its ending still conditions the transition. These clips guide the newly generated audio instead of using that soundtrack as an audio reference. Assign each clip a role in the prompt, such as 'Audio 1 for the voice' and 'Audio 2 for background music'."
+   },
+   "output": {
+    "type": "string",
+    "enum": [
+     "extended",
+     "continuation"
+    ],
+    "default": "extended",
+    "desc": "'extended' returns the source and new footage as one video. 'continuation' returns a clip that starts with a 1.625-second repeat of the source's ending, then shows the new footage."
    }
   },
-  "output_schema": "TurboExtendVideoHailuo03Output",
   "pricing_text": "Billing is calculated per second of generated video, plus reference input charges beyond the included allowance. Video costs **$0.05** per second at **480p**, **$0.08** per second at **768p**, **$0.16** per second at **1080p**, and **$0.32** per second at **2K**. Each request includes **4,096 reference tokens** at no additional charge. Reference usage above this allowance costs **$0.02 per 1,000 tokens**, prorated to the actual token count.",
   "model_id": "dalqbicregj2bvajf2a0",
   "reviewed_at": "2026-09-17T08:33:13.639Z",
   "page_url": "https://fal.ai/models/minimax/h3-max/extend-video/api",
-  "harvested_at": "2026-12-07T07:33:59.423Z"
+  "harvested_at": "2026-12-10T06:10:37.116Z"
  },
  "h3-max-relight": {
   "path": "minimax/h3-max/relight",
@@ -1971,9 +1950,9 @@
    "reference_image_url"
   ],
   "properties": {
-   "reference_image_url": {
-    "type": "string",
-    "desc": "Sphere render showing the target lighting."
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed for video generation."
    },
    "resolution": {
     "type": "string",
@@ -1985,6 +1964,15 @@
     ],
     "default": "768P",
     "desc": "Output video resolution. 480P and 768P generate natively; 1080P and 2K (1440p) use latent upscaling and refinement from 768P."
+   },
+   "reference_image_url": {
+    "type": "string",
+    "desc": "Sphere render showing the target lighting."
+   },
+   "enable_safety_checker": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Enable safety checking."
    },
    "aspect_ratio": {
     "type": "string",
@@ -2000,31 +1988,21 @@
     "default": "16:9",
     "desc": "Output video aspect ratio."
    },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Enable safety checking."
+   "video_url": {
+    "type": "string",
+    "desc": "Source video up to 15 seconds long. Converted to constant 24 fps and trimmed at the end to the closest 17n+5 frame count, with at least 56 frames (about 2.33 seconds) remaining. The output matches this prepared video's frame count and duration."
    },
    "sync_mode": {
     "type": "boolean",
     "default": false,
     "desc": "Return video as a data URI."
-   },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed for video generation."
-   },
-   "video_url": {
-    "type": "string",
-    "desc": "Source video up to 15 seconds long. Converted to constant 24 fps and trimmed at the end to the closest 17n+5 frame count, with at least 56 frames (about 2.33 seconds) remaining. The output matches this prepared video's frame count and duration."
    }
   },
-  "output_schema": "RelightOutput",
   "pricing_text": "Billing is calculated per second of generated video, which matches the source video length. Video costs **$0.05** per second at **480p**, **$0.08** per second at **768p**, **$0.16** per second at **1080p**, and **$0.32** per second at **2K**. A **5-second** video at **768p** costs **$0.40**.",
   "model_id": "db38hb4regj750dg6tt0",
   "reviewed_at": "2026-10-07T18:00:12.510Z",
   "page_url": "https://fal.ai/models/minimax/h3-max/relight/api",
-  "harvested_at": "2026-12-07T07:34:00.372Z"
+  "harvested_at": "2026-12-10T06:10:38.251Z"
  },
  "h3-max-recast": {
   "path": "minimax/h3-max/recast",
@@ -2036,6 +2014,19 @@
    "reference_image_urls"
   ],
   "properties": {
+   "enhance_realism": {
+    "type": "boolean",
+    "default": false,
+    "desc": "More natural skin textures and better blending of the new people into the scene. Off unless set."
+   },
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "768P",
+     "1080P"
+    ],
+    "default": "1080P"
+   },
    "reference_image_urls": {
     "type": "array",
     "desc": "One photo per new person. By default they replace the main people in the video from left to right, each in every shot they appear in."
@@ -2049,34 +2040,20 @@
     "default": true,
     "desc": "Authorized callers may set false to request relaxed screening."
    },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed. Leave empty for a random one."
-   },
    "video_url": {
     "type": "string",
     "desc": "The source video, 5 to 30 seconds long, with no single shot longer than 15 seconds."
    },
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "768P",
-     "1080P"
-    ],
-    "default": "1080P"
-   },
-   "enhance_realism": {
-    "type": "boolean",
-    "default": false,
-    "desc": "More natural skin textures and better blending of the new people into the scene. Off unless set."
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed. Leave empty for a random one."
    }
   },
-  "output_schema": "RecastOutput",
   "pricing_text": "Your request will cost **$0.085 per second** of output video at **768p** or **$0.17 per second** at **1080p** (5 s minimum), plus **$0.022 per 1,000 input video tokens** after the first 4,096 free. One second of input video is about 6,750 tokens, and each recast shot counts as at least 2.5 s. Reference images are included at no additional charge. A 10 s single-shot video costs about **$2.25** at 768p or **$3.10** at 1080p.",
   "model_id": "davan9kregj8cmfp63p0",
   "reviewed_at": "2026-10-01T18:51:18.250Z",
   "page_url": "https://fal.ai/models/minimax/h3-max/recast/api",
-  "harvested_at": "2026-12-07T07:34:01.164Z"
+  "harvested_at": "2026-12-10T06:10:39.107Z"
  },
  "h3-max-insert": {
   "path": "minimax/h3-max/insert-video",
@@ -2089,17 +2066,37 @@
    "resume_time"
   ],
   "properties": {
-   "enable_prompt_expansion": {
+   "color_match": {
     "type": "boolean",
     "default": true
    },
-   "start_time": {
-    "type": "number"
+   "video_url": {
+    "type": "string"
+   },
+   "seed": {
+    "type": "anyOf"
+   },
+   "duration": {
+    "type": "number",
+    "default": 5
+   },
+   "reference_video_urls": {
+    "type": "array"
+   },
+   "prompt": {
+    "type": "anyOf"
    },
    "reference_image_urls": {
     "type": "array"
    },
    "resume_time": {
+    "type": "number"
+   },
+   "enable_prompt_expansion": {
+    "type": "boolean",
+    "default": true
+   },
+   "start_time": {
     "type": "number"
    },
    "resolution": {
@@ -2109,34 +2106,13 @@
      "768p"
     ],
     "default": "768p"
-   },
-   "duration": {
-    "type": "number",
-    "default": 5
-   },
-   "reference_video_urls": {
-    "type": "array"
-   },
-   "color_match": {
-    "type": "boolean",
-    "default": true
-   },
-   "prompt": {
-    "type": "anyOf"
-   },
-   "seed": {
-    "type": "anyOf"
-   },
-   "video_url": {
-    "type": "string"
    }
   },
-  "output_schema": "InjectVideoOutput",
-  "pricing_text": "Your request will cost **$0.05 per second** of generated scene at **480p** or **$0.06 per second** at **768p**. Only the newly generated scene duration is billed, not the full output video. The first **4,096 reference tokens** are included; additional reference tokens cost **$0.02 per 1,000 tokens**, prorated.",
+  "pricing_text": "Billing is calculated per second of generated scene. Video costs **$0.05** per second at **480p** and **$0.08** per second at **768p**. Only the newly generated scene is billed, not the full output video. The first **4,096** reference tokens are included; additional reference tokens cost **$0.02** per **1,000 tokens**. A **5-second** scene at **768p** costs **$0.40**.",
   "model_id": "datfnh4regj9rt4ni30g",
   "reviewed_at": "2026-09-28T23:44:04.870Z",
   "page_url": "https://fal.ai/models/minimax/h3-max/insert-video/api",
-  "harvested_at": "2026-12-07T07:34:02.306Z"
+  "harvested_at": "2026-12-10T06:10:40.203Z"
  },
  "h3-max-3d": {
   "path": "minimax/h3-max/3d-to-video",
@@ -2147,6 +2123,10 @@
    "video_url"
   ],
   "properties": {
+   "reference_image_urls": {
+    "type": "array",
+    "desc": "Optional environment, subject, interior or detail references. When supplied, uses these images directly without visual planning or generating new images; Scene Intent is optional. Without references, automatically creates appearance references within your new-image limit. Camera and movement always come from the video."
+   },
    "resolution": {
     "type": "string",
     "enum": [
@@ -2157,22 +2137,18 @@
     "default": "768P",
     "desc": "Output quality. Duration is taken automatically from the video."
    },
-   "video_url": {
-    "type": "string",
-    "desc": "Blender video, up to 15 seconds and 32 shots, at a public HTTPS URL."
-   },
-   "reference_image_urls": {
-    "type": "array",
-    "desc": "Optional environment, subject, interior or detail references. When supplied, uses these images directly without visual planning or generating new images; Scene Intent is optional. Without references, automatically creates appearance references within your new-image limit. Camera and movement always come from the video."
+   "prompt": {
+    "type": "anyOf",
+    "desc": "Optional clarification of what your proxies represent or how they move, for example: 'The moving block represents a running person.' Camera, trajectories, timing and object count remain defined by the video."
    },
    "enable_safety_checker": {
     "type": "boolean",
     "default": true,
     "desc": "Authorized callers may set false to request relaxed screening."
    },
-   "prompt": {
-    "type": "anyOf",
-    "desc": "Optional clarification of what your proxies represent or how they move, for example: 'The moving block represents a running person.' Camera, trajectories, timing and object count remain defined by the video."
+   "video_url": {
+    "type": "string",
+    "desc": "Blender video, up to 15 seconds and 32 shots, at a public HTTPS URL."
    },
    "max_generated_reference_images": {
     "type": "integer",
@@ -2180,12 +2156,11 @@
     "desc": "Maximum NEW images to generate when no reference images are supplied. Ignored when reference images are supplied. Uses fewer when enough views are covered. Uncovered shots stay in the video."
    }
   },
-  "output_schema": "Output",
-  "pricing_text": "For every second of video you generate you will be charged **$0.05** at 480p, **$0.08** at 768p or **$0.16** at 1080p (minimum 5 seconds), plus reference token usage for your input video and images, the same as H3 Max Reference to Video. If you don't provide reference images, up to max_generated_reference_images (default 2) are generated automatically at about **$0.02**–**$0.04** each. For example, a 5 second 16:9 video at 768p with your own reference images costs about **$0.96**.",
+  "pricing_text": "Billing is calculated per second of generated video, with a **5-second** minimum. Video costs **$0.05** per second at **480p**, **$0.08** per second at **768p** and **$0.16** per second at **1080p**. Your input video and reference images count as reference tokens: the first **4,096** are included, then **$0.02** per **1,000 tokens**. If you don't supply reference images, up to two are generated at about **$0.02–$0.04** each. A **5-second** 16:9 video at **768p** with your own reference images costs about **$0.96**.",
   "model_id": "dalccf4regj575a0vjf0",
   "reviewed_at": "2026-09-16T16:39:24.294Z",
   "page_url": "https://fal.ai/models/minimax/h3-max/3d-to-video/api",
-  "harvested_at": "2026-12-07T07:34:04.063Z"
+  "harvested_at": "2026-12-10T06:10:41.237Z"
  },
  "h3-max-camera": {
   "path": "minimax/h3-max/camera-controls",
@@ -2197,28 +2172,18 @@
    "prompt_expansion_mode"
   ],
   "properties": {
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "480P",
-     "768P",
-     "1080P"
-    ],
-    "default": "480P",
-    "desc": "The native generation resolution, or 1080P latent refinement from a native 768P source."
-   },
-   "free_camera_preset": {
-    "type": "anyOf",
-    "desc": "A fixed free-camera move. Truck, pedestal, and dolly slide the camera; pan, tilt, and roll turn it in place. The path is not editable. When this is set, camera_trajectory is ignored. Each move is one training-scale step: one near-depth unit, 30 degrees of pan, or 20 degrees of tilt or roll."
-   },
    "camera_poses_scale": {
     "type": "number",
     "default": 1,
     "desc": "Multiplier on imported camera translations. One model unit is the depth of the nearest scene content in the first frame, so a Blender scene whose nearest object is 5 m away needs 0.2."
    },
-   "camera_trajectory": {
-    "type": "array",
-    "desc": "Ordered camera keyframes. The first pose is held before its time and the final pose is held for the remainder of the video. Signed full turns are preserved, with at most 32 turns of total azimuth travel."
+   "image_url": {
+    "type": "string",
+    "desc": "URL of the image to use as the first frame."
+   },
+   "camera_poses": {
+    "type": "anyOf",
+    "desc": "Your own camera path, one pose per frame, e.g. sampled from a Blender camera. Poses span the whole clip evenly; only motion relative to the first pose is used. The first pose should be the camera that took image_url. When set, camera_trajectory and free_camera_preset are ignored."
    },
    "enable_safety_checker": {
     "type": "boolean",
@@ -2230,19 +2195,24 @@
     "default": 5,
     "desc": "Video length in seconds. The output can run up to about 0.7 s longer than requested."
    },
-   "camera_poses": {
-    "type": "anyOf",
-    "desc": "Your own camera path, one pose per frame, e.g. sampled from a Blender camera. Poses span the whole clip evenly; only motion relative to the first pose is used. The first pose should be the camera that took image_url. When set, camera_trajectory and free_camera_preset are ignored."
-   },
-   "prompt_expansion_mode": {
-    "type": "string",
-    "default": "balanced",
-    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt."
-   },
    "prompt": {
     "type": "string",
     "default": "The same elements in the reference are rigid. Preserve every element exactly. The entire scene is frozen. Only the camera moves. no scene motion only camera motion",
     "desc": "Text prompt for video generation. When omitted or blank, defaults to preserving the frozen reference scene while only the camera moves."
+   },
+   "free_camera_preset": {
+    "type": "anyOf",
+    "desc": "A fixed free-camera move. Truck, pedestal, and dolly slide the camera; pan, tilt, and roll turn it in place. The path is not editable. When this is set, camera_trajectory is ignored. Each move is one training-scale step: one near-depth unit, 30 degrees of pan, or 20 degrees of tilt or roll."
+   },
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "480P",
+     "768P",
+     "1080P"
+    ],
+    "default": "480P",
+    "desc": "The native generation resolution, or 1080P latent refinement from a native 768P source."
    },
    "sync_mode": {
     "type": "boolean",
@@ -2253,17 +2223,21 @@
     "type": "anyOf",
     "desc": "Random seed. A random seed is selected when omitted."
    },
-   "image_url": {
+   "prompt_expansion_mode": {
     "type": "string",
-    "desc": "URL of the image to use as the first frame."
+    "default": "balanced",
+    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt."
+   },
+   "camera_trajectory": {
+    "type": "array",
+    "desc": "Ordered camera keyframes. The first pose is held before its time and the final pose is held for the remainder of the video. Signed full turns are preserved, with at most 32 turns of total azimuth travel."
    }
   },
-  "output_schema": "TurboImageToVideoHailuo03Output",
-  "pricing_text": "Billing is calculated per second of video generated. Through **October 31, 2026**, the **35%** promotional discount applies: **$0.0325** at **480p**, **$0.052** at **768p**, and **$0.104** at **1080p** per second. From **November 1 through November 15, 2026**, get **30% off** standard rates: **$0.035** at **480p**, **$0.056** at **768p**, and **$0.112** at **1080p** per second. During the November promotion, **5 seconds** of video at **768p** costs **$0.28**. From **November 16, 2026**, standard rates are **$0.05**, **$0.08**, and **$0.16** per second at **480p**, **768p**, and **1080p**, respectively. Contact your sales representative to discuss permanent discounted pricing.",
+  "pricing_text": "Billing is calculated per second of generated video. Video costs **$0.05** per second at **480p**, **$0.08** per second at **768p** and **$0.16** per second at **1080p**. A **5-second** video at **768p** costs **$0.40**.",
   "model_id": "dai29f4regj1e05rjl3g",
   "reviewed_at": "2026-09-11T15:56:44.375Z",
   "page_url": "https://fal.ai/models/minimax/h3-max/camera-controls/api",
-  "harvested_at": "2026-12-07T07:34:04.832Z"
+  "harvested_at": "2026-12-10T06:10:42.070Z"
  },
  "h3-max-lipsync": {
   "path": "minimax/h3-max/lip-sync/image-to-video",
@@ -2275,6 +2249,19 @@
    "audio_url"
   ],
   "properties": {
+   "image_url": {
+    "type": "string",
+    "desc": "Image to animate. The aspect ratio must be between 0.4 and 2.5."
+   },
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed; selected randomly if omitted."
+   },
+   "enable_safety_checker": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Enable content safety checks."
+   },
    "resolution": {
     "type": "string",
     "enum": [
@@ -2294,27 +2281,13 @@
     "type": "boolean",
     "default": true,
     "desc": "Transcribe the supplied audio to guide lip synchronization. Turn this off if the audio has a lot of non-word sound, such as music, singing, laughter or noise, which the transcript may turn into words that were never spoken."
-   },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Enable content safety checks."
-   },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed; selected randomly if omitted."
-   },
-   "image_url": {
-    "type": "string",
-    "desc": "Image to animate. The aspect ratio must be between 0.4 and 2.5."
    }
   },
-  "output_schema": "LipSyncOutput",
   "pricing_text": "Billing is calculated per second of generated video. Video costs **$0.05** per second at **480p**, **$0.08** per second at **768p**, **$0.16** per second at **1080p**, and **$0.32** per second at **2K**. A 1.2x multiplier is added to videos over 15 seconds. A **5-second** video at **768p** costs **$0.40**. A **30-second** video at **768p** costs **$2.88**.",
   "model_id": "dalqal4regj1lrqjba8g",
   "reviewed_at": "2026-09-17T08:31:16.184Z",
   "page_url": "https://fal.ai/models/minimax/h3-max/lip-sync/image-to-video/api",
-  "harvested_at": "2026-12-07T07:34:05.501Z"
+  "harvested_at": "2026-12-10T06:10:42.932Z"
  },
  "h3-max-turbo-t2v": {
   "path": "minimax/h3-max-turbo/text-to-video",
@@ -2326,38 +2299,32 @@
    "prompt_expansion_mode"
   ],
   "properties": {
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed. A random seed is selected when omitted."
+   },
    "target_audio_url": {
     "type": "anyOf",
     "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI."
-   },
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "480P",
-     "768P",
-     "1080P"
-    ],
-    "default": "768P",
-    "desc": "The native generation resolution, or 1080P latent refinement from a native 768P source."
-   },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "If set to true, the safety checker will be enabled."
    },
    "duration": {
     "type": "number",
     "default": 5,
     "desc": "Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url."
    },
+   "prompt": {
+    "type": "string",
+    "desc": "Text prompt for video generation"
+   },
+   "sync_mode": {
+    "type": "boolean",
+    "default": false,
+    "desc": "Return the generated video as base64 instead of a CDN URL."
+   },
    "prompt_expansion_mode": {
     "type": "string",
     "default": "balanced",
     "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt."
-   },
-   "prompt": {
-    "type": "string",
-    "desc": "Text prompt for video generation"
    },
    "aspect_ratio": {
     "type": "string",
@@ -2372,22 +2339,27 @@
     "default": "16:9",
     "desc": "The aspect ratio of the generated video."
    },
-   "sync_mode": {
+   "enable_safety_checker": {
     "type": "boolean",
-    "default": false,
-    "desc": "Return the generated video as base64 instead of a CDN URL."
+    "default": true,
+    "desc": "If set to true, the safety checker will be enabled."
    },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed. A random seed is selected when omitted."
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "480P",
+     "768P",
+     "1080P"
+    ],
+    "default": "768P",
+    "desc": "The native generation resolution, or 1080P latent refinement from a native 768P source."
    }
   },
-  "output_schema": "TurboTextToVideoHailuo03Output",
-  "pricing_text": "Billing is calculated per second of video generated. Through **October 31, 2026**, the **35%** promotional discount applies: **$0.01625** at **480p**, **$0.026** at **768p**, and **$0.052** at **1080p** per second. From **November 1 through November 15, 2026**, get **30% off** standard rates: **$0.0175** at **480p**, **$0.028** at **768p**, and **$0.056** at **1080p** per second. During the November promotion, **5 seconds** of video at **768p** costs **$0.14**. From **November 16, 2026**, standard rates are **$0.025**, **$0.04**, and **$0.08** per second at **480p**, **768p**, and **1080p**, respectively. Contact your sales representative to discuss permanent discounted pricing.",
+  "pricing_text": "Billing is calculated per second of generated video. Video costs **$0.025** per second at **480p**, **$0.04** per second at **768p** and **$0.08** per second at **1080p**. A **5-second** video at **768p** costs **$0.20**.",
   "model_id": "dac552sregj7i6s67n70",
   "reviewed_at": "2026-09-02T16:44:59.129Z",
   "page_url": "https://fal.ai/models/minimax/h3-max-turbo/text-to-video/api",
-  "harvested_at": "2026-12-07T07:34:06.187Z"
+  "harvested_at": "2026-12-10T06:10:43.929Z"
  },
  "h3-max-turbo-i2v": {
   "path": "minimax/h3-max-turbo/image-to-video",
@@ -2399,6 +2371,37 @@
    "prompt_expansion_mode"
   ],
   "properties": {
+   "seed": {
+    "type": "anyOf",
+    "desc": "Random seed. A random seed is selected when omitted."
+   },
+   "end_image_url": {
+    "type": "anyOf",
+    "desc": "Optional URL of the image to use as the last frame. It may be provided alone for end-only keyframe generation; in that case the output canvas follows this image."
+   },
+   "prompt": {
+    "type": "string",
+    "desc": "Text prompt for video generation"
+   },
+   "duration": {
+    "type": "number",
+    "default": 5,
+    "desc": "Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url."
+   },
+   "image_url": {
+    "type": "anyOf",
+    "desc": "Optional URL of the image to use as the first frame. When provided, the output canvas follows this image. If only end_image_url is provided, the canvas follows that last frame instead. If both images are omitted, the request is handled as text-to-video (16:9 by default)."
+   },
+   "sync_mode": {
+    "type": "boolean",
+    "default": false,
+    "desc": "Return the generated video as base64 instead of a CDN URL."
+   },
+   "prompt_expansion_mode": {
+    "type": "string",
+    "default": "balanced",
+    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt."
+   },
    "target_audio_url": {
     "type": "anyOf",
     "desc": "Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI."
@@ -2413,49 +2416,17 @@
     "default": "768P",
     "desc": "The native generation resolution, or 1080P latent refinement from a native 768P source."
    },
-   "end_image_url": {
-    "type": "anyOf",
-    "desc": "Optional URL of the image to use as the last frame. It may be provided alone for end-only keyframe generation; in that case the output canvas follows this image."
-   },
-   "duration": {
-    "type": "number",
-    "default": 5,
-    "desc": "Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url."
-   },
-   "prompt_expansion_mode": {
-    "type": "string",
-    "default": "balanced",
-    "desc": "How much effort to spend rewriting the prompt before generation. 'disabled' skips prompt expansion. 'balanced' returns in about a second. 'quality' spends up to ~30s on a richer prompt."
-   },
    "enable_safety_checker": {
     "type": "boolean",
     "default": true,
     "desc": "If set to true, the safety checker will be enabled."
-   },
-   "prompt": {
-    "type": "string",
-    "desc": "Text prompt for video generation"
-   },
-   "sync_mode": {
-    "type": "boolean",
-    "default": false,
-    "desc": "Return the generated video as base64 instead of a CDN URL."
-   },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Random seed. A random seed is selected when omitted."
-   },
-   "image_url": {
-    "type": "anyOf",
-    "desc": "Optional URL of the image to use as the first frame. When provided, the output canvas follows this image. If only end_image_url is provided, the canvas follows that last frame instead. If both images are omitted, the request is handled as text-to-video (16:9 by default)."
    }
   },
-  "output_schema": "TurboImageToVideoHailuo03Output",
-  "pricing_text": "Billing is calculated per second of video generated. Through **October 31, 2026**, the **35%** promotional discount applies: **$0.01625** at **480p**, **$0.026** at **768p**, and **$0.052** at **1080p** per second. From **November 1 through November 15, 2026**, get **30% off** standard rates: **$0.0175** at **480p**, **$0.028** at **768p**, and **$0.056** at **1080p** per second. During the November promotion, **5 seconds** of video at **768p** costs **$0.14**. From **November 16, 2026**, standard rates are **$0.025**, **$0.04**, and **$0.08** per second at **480p**, **768p**, and **1080p**, respectively. Contact your sales representative to discuss permanent discounted pricing.",
+  "pricing_text": "Billing is calculated per second of generated video. Video costs **$0.025** per second at **480p**, **$0.04** per second at **768p** and **$0.08** per second at **1080p**. A **5-second** video at **768p** costs **$0.20**.",
   "model_id": "dac589sregj6hvk6ed8g",
   "reviewed_at": "2026-09-02T16:51:51.105Z",
   "page_url": "https://fal.ai/models/minimax/h3-max-turbo/image-to-video/api",
-  "harvested_at": "2026-12-07T07:34:06.993Z"
+  "harvested_at": "2026-12-10T06:10:44.837Z"
  },
  "h3-max-turbo-extend": {
   "path": "minimax/h3-max-turbo/extend-video",
@@ -2467,39 +2438,9 @@
    "prompt"
   ],
   "properties": {
-   "enable_prompt_expansion": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Automatically enhance the prompt using the source video to help keep the continuation consistent. May increase processing time."
-   },
-   "resolution": {
-    "type": "string",
-    "enum": [
-     "480P",
-     "768P",
-     "1080P",
-     "2K"
-    ],
-    "default": "768P",
-    "desc": "Output video resolution."
-   },
-   "reference_audio_urls": {
-    "type": "array",
-    "desc": "Optional audio references for the continuation (2–15 seconds each, 15 seconds combined). The full extended video retains its original source soundtrack, and its ending still conditions the transition. These clips guide the newly generated audio instead of using that soundtrack as an audio reference. Assign each clip a role in the prompt, such as 'Audio 1 for the voice' and 'Audio 2 for background music'."
-   },
-   "output": {
-    "type": "string",
-    "enum": [
-     "extended",
-     "continuation"
-    ],
-    "default": "extended",
-    "desc": "'extended' returns the source and new footage as one video. 'continuation' returns a clip that starts with a 1.625-second repeat of the source's ending, then shows the new footage."
-   },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Moderate the source video and the prompt."
+   "seed": {
+    "type": "anyOf",
+    "desc": "Seed for the continuation. Random when omitted."
    },
    "duration": {
     "type": "number",
@@ -2524,21 +2465,50 @@
     "default": "auto",
     "desc": "Output aspect ratio. 'auto' follows the source video. Other values crop the video to fit the selected ratio."
    },
-   "seed": {
-    "type": "anyOf",
-    "desc": "Seed for the continuation. Random when omitted."
-   },
    "video_url": {
     "type": "string",
     "desc": "URL of the video to extend. Must be 1.625 s to 60 s long, up to 50 MB, aspect ratio between 0.4 and 2.5."
+   },
+   "output": {
+    "type": "string",
+    "enum": [
+     "extended",
+     "continuation"
+    ],
+    "default": "extended",
+    "desc": "'extended' returns the source and new footage as one video. 'continuation' returns a clip that starts with a 1.625-second repeat of the source's ending, then shows the new footage."
+   },
+   "resolution": {
+    "type": "string",
+    "enum": [
+     "480P",
+     "768P",
+     "1080P",
+     "2K"
+    ],
+    "default": "768P",
+    "desc": "Output video resolution."
+   },
+   "enable_safety_checker": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Moderate the source video and the prompt."
+   },
+   "reference_audio_urls": {
+    "type": "array",
+    "desc": "Optional audio references for the continuation (2–15 seconds each, 15 seconds combined). The full extended video retains its original source soundtrack, and its ending still conditions the transition. These clips guide the newly generated audio instead of using that soundtrack as an audio reference. Assign each clip a role in the prompt, such as 'Audio 1 for the voice' and 'Audio 2 for background music'."
+   },
+   "enable_prompt_expansion": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Automatically enhance the prompt using the source video to help keep the continuation consistent. May increase processing time."
    }
   },
-  "output_schema": "TurboExtendVideoHailuo03Output",
   "pricing_text": "Billing is calculated per second of newly generated video. Your request will cost **$0.025** per second at **480p**, **$0.04** per second at **768p**, **$0.08** per second at **1080p**, and **$0.16** per second at **2K**. Billing applies to the requested continuation duration, not the original video.",
   "model_id": "davd6k4regj32nvth76g",
   "reviewed_at": "2026-10-01T21:40:32.625Z",
   "page_url": "https://fal.ai/models/minimax/h3-max-turbo/extend-video/api",
-  "harvested_at": "2026-12-07T07:34:07.790Z"
+  "harvested_at": "2026-12-10T06:10:46.037Z"
  },
  "omni-flash-t2v": {
   "path": "google/gemini-omni-flash",
@@ -2558,11 +2528,6 @@
     "default": "16:9",
     "desc": "The aspect ratio of the generated video."
    },
-   "enable_safety_checker": {
-    "type": "boolean",
-    "default": true,
-    "desc": "Authorized callers may set false to request relaxed screening."
-   },
    "duration": {
     "type": "integer",
     "default": 8,
@@ -2571,14 +2536,18 @@
    "prompt": {
     "type": "string",
     "desc": "The text prompt describing the video you want to generate."
+   },
+   "enable_safety_checker": {
+    "type": "boolean",
+    "default": true,
+    "desc": "Authorized callers may set false to request relaxed screening."
    }
   },
-  "output_schema": "OmniFlashTextToVideoOutput",
   "pricing_text": "Billing is based on **total token consumption**. Tokens cost **$21.875 per 1 million tokens**. For 720p video this costs **approximately $0.125 per second of video**.",
   "model_id": "d91v0hsregjc5tk8v0vg",
   "reviewed_at": "2026-06-30T16:35:19.139Z",
   "page_url": "https://fal.ai/models/google/gemini-omni-flash/api",
-  "harvested_at": "2026-12-07T07:34:08.592Z"
+  "harvested_at": "2026-12-10T06:10:46.879Z"
  },
  "omni-flash-i2v": {
   "path": "google/gemini-omni-flash/image-to-video",
@@ -2613,12 +2582,11 @@
     "desc": "The text prompt describing how the image should be animated."
    }
   },
-  "output_schema": "OmniFlashImageToVideoOutput",
   "pricing_text": "Billing is based on **total token consumption**. Input tokens (text/audio/video) cost **$1.875 per 1 million tokens**. Output tokens cost **$21.875 per 1 million tokens**. For 720p video this costs **approximately $0.13 per second of video**.",
   "model_id": "d91v1fcregjbm2c8v2ig",
   "reviewed_at": "2026-06-30T16:37:17.885Z",
   "page_url": "https://fal.ai/models/google/gemini-omni-flash/image-to-video/api",
-  "harvested_at": "2026-12-07T07:34:09.430Z"
+  "harvested_at": "2026-12-10T06:10:47.660Z"
  },
  "omni-flash-edit": {
   "path": "google/gemini-omni-flash/edit",
@@ -2639,12 +2607,11 @@
     "desc": "A simple instruction describing the edit. Simple prompts work best; add \"Keep everything else the same.\" to preserve the rest of the scene. Voice editing is not supported."
    }
   },
-  "output_schema": "OmniFlashVideoEditOutput",
   "pricing_text": "Billing is based on **total token consumption**. Input tokens (text/audio/video) cost **$1.875 per 1 million tokens**. Output tokens cost **$21.875 per 1 million tokens**. For 720p video this costs **approximately $0.13 per second of video**.",
   "model_id": "d91v12cregjc5ts8v1j0",
   "reviewed_at": "2026-06-30T16:36:25.323Z",
   "page_url": "https://fal.ai/models/google/gemini-omni-flash/edit/api",
-  "harvested_at": "2026-12-07T07:34:10.240Z"
+  "harvested_at": "2026-12-10T06:10:48.493Z"
  },
  "omni-flash-ref": {
   "path": "google/gemini-omni-flash/reference-to-video",
@@ -2679,12 +2646,11 @@
     "desc": "The text prompt describing the video. You can bind reference images to roles inline using tags like ``<IMAGE_REF_0>`` (see the Omni Flash prompt guide)."
    }
   },
-  "output_schema": "OmniFlashReferenceToVideoOutput",
   "pricing_text": "Billing is based on **total token consumption**. Input tokens (text/audio/video) cost **$1.875 per 1 million tokens**. Output tokens cost **$21.875 per 1 million tokens**. For 720p video this costs **approximately $0.13 per second of video**.",
   "model_id": "d91v25sregjc5tk8v3fg",
   "reviewed_at": "2026-06-30T16:38:47.365Z",
   "page_url": "https://fal.ai/models/google/gemini-omni-flash/reference-to-video/api",
-  "harvested_at": "2026-12-07T07:34:11.019Z"
+  "harvested_at": "2026-12-10T06:10:49.403Z"
  },
  "omni-flash-11-t2v": {
   "path": "google/gemini-omni-flash/v1.1/text-to-video",
@@ -2695,6 +2661,15 @@
    "prompt"
   ],
   "properties": {
+   "aspect_ratio": {
+    "type": "string",
+    "enum": [
+     "16:9",
+     "9:16"
+    ],
+    "default": "16:9",
+    "desc": "The aspect ratio of the generated video."
+   },
    "duration": {
     "type": "integer",
     "default": 8,
@@ -2714,23 +2689,13 @@
     ],
     "default": "720p",
     "desc": "The resolution of the generated video."
-   },
-   "aspect_ratio": {
-    "type": "string",
-    "enum": [
-     "16:9",
-     "9:16"
-    ],
-    "default": "16:9",
-    "desc": "The aspect ratio of the generated video."
    }
   },
-  "output_schema": "VideoOutput",
   "pricing_text": "Billing is calculated per second of output video, by resolution. For **360p**, your request will cost **$0.03** per second; for **720p**, **$0.10** per second; for **1080p**, **$0.15** per second; and for **4K**, **$0.30** per second. A 10-second **1080p** clip costs **$1.50**, while the same clip at **360p** costs **$0.30**.",
   "model_id": "da722fcregj8ajct67hg",
   "reviewed_at": "2026-08-25T23:11:57.494Z",
   "page_url": "https://fal.ai/models/google/gemini-omni-flash/v1.1/text-to-video/api",
-  "harvested_at": "2026-12-07T07:34:11.847Z"
+  "harvested_at": "2026-12-10T06:10:50.345Z"
  },
  "omni-flash-11-i2v": {
   "path": "google/gemini-omni-flash/v1.1/image-to-video",
@@ -2742,22 +2707,31 @@
    "image_url"
   ],
   "properties": {
+   "image_url": {
+    "type": "string",
+    "desc": "URL of the first frame to animate."
+   },
+   "aspect_ratio": {
+    "type": "string",
+    "enum": [
+     "16:9",
+     "9:16"
+    ],
+    "default": "16:9",
+    "desc": "The aspect ratio of the generated video."
+   },
    "duration": {
     "type": "integer",
     "default": 8,
     "desc": "The duration of the generated video, in seconds."
    },
-   "image_url": {
+   "prompt": {
     "type": "string",
-    "desc": "URL of the first frame to animate."
+    "desc": "The text prompt describing how the first image should be animated or interpolated into the optional end image."
    },
    "end_image_url": {
     "type": "anyOf",
     "desc": "Optional URL of the end frame. When provided, the model interpolates between the two images in their listed order."
-   },
-   "prompt": {
-    "type": "string",
-    "desc": "The text prompt describing how the first image should be animated or interpolated into the optional end image."
    },
    "resolution": {
     "type": "string",
@@ -2769,23 +2743,13 @@
     ],
     "default": "720p",
     "desc": "The resolution of the generated video."
-   },
-   "aspect_ratio": {
-    "type": "string",
-    "enum": [
-     "16:9",
-     "9:16"
-    ],
-    "default": "16:9",
-    "desc": "The aspect ratio of the generated video."
    }
   },
-  "output_schema": "VideoOutput",
   "pricing_text": "Billing is calculated per second of output video, by resolution. For **360p**, your request will cost **$0.03** per second; for **720p**, **$0.10** per second; for **1080p**, **$0.15** per second; and for **4K**, **$0.30** per second. A 10-second **1080p** clip costs **$1.50**, while the same clip at **360p** costs **$0.30**.",
   "model_id": "da723ckregj89sst7h0g",
   "reviewed_at": "2026-08-25T23:13:54.630Z",
   "page_url": "https://fal.ai/models/google/gemini-omni-flash/v1.1/image-to-video/api",
-  "harvested_at": "2026-12-07T07:34:12.675Z"
+  "harvested_at": "2026-12-10T06:10:51.125Z"
  },
  "omni-flash-11-edit": {
   "path": "google/gemini-omni-flash/v1.1/edit",
@@ -2797,6 +2761,10 @@
    "video_url"
   ],
   "properties": {
+   "video_url": {
+    "type": "string",
+    "desc": "URL of the video to edit."
+   },
    "prompt": {
     "type": "string",
     "desc": "A simple instruction describing the edit."
@@ -2811,18 +2779,13 @@
     ],
     "default": "720p",
     "desc": "The resolution of the edited video."
-   },
-   "video_url": {
-    "type": "string",
-    "desc": "URL of the video to edit."
    }
   },
-  "output_schema": "VideoOutput",
   "pricing_text": "Billing is calculated per second of output video, by resolution. For **360p**, your request will cost **$0.03** per second; for **720p**, **$0.10** per second; for **1080p**, **$0.15** per second; and for **4K**, **$0.30** per second. A 10-second **1080p** clip costs **$1.50**, while the same clip at **360p** costs **$0.30**.",
   "model_id": "da725ecregj8ajctan6g",
   "reviewed_at": "2026-08-25T23:18:17.931Z",
   "page_url": "https://fal.ai/models/google/gemini-omni-flash/v1.1/edit/api",
-  "harvested_at": "2026-12-07T07:34:13.480Z"
+  "harvested_at": "2026-12-10T06:10:52.021Z"
  },
  "omni-flash-11-ref": {
   "path": "google/gemini-omni-flash/v1.1/reference-to-video",
@@ -2833,14 +2796,31 @@
    "prompt"
   ],
   "properties": {
+   "aspect_ratio": {
+    "type": "string",
+    "enum": [
+     "16:9",
+     "9:16"
+    ],
+    "default": "16:9",
+    "desc": "The aspect ratio of the generated video."
+   },
+   "prompt": {
+    "type": "string",
+    "desc": "The text prompt describing the video. Reference media is sent in list order before the prompt."
+   },
    "duration": {
     "type": "integer",
     "default": 8,
     "desc": "The duration of the generated video, in seconds."
    },
-   "prompt": {
-    "type": "string",
-    "desc": "The text prompt describing the video. Reference media is sent in list order before the prompt."
+   "reference_video_urls": {
+    "type": "array",
+    "desc": "URLs of up to three reference videos. Each video must be at most ten seconds long."
+   },
+   "image_urls": {
+    "type": "array",
+    "desc": "URLs of reference images to incorporate into the video."
    },
    "resolution": {
     "type": "string",
@@ -2852,30 +2832,12 @@
     ],
     "default": "720p",
     "desc": "The resolution of the generated video."
-   },
-   "reference_video_urls": {
-    "type": "array",
-    "desc": "URLs of up to three reference videos. Each video must be at most ten seconds long."
-   },
-   "aspect_ratio": {
-    "type": "string",
-    "enum": [
-     "16:9",
-     "9:16"
-    ],
-    "default": "16:9",
-    "desc": "The aspect ratio of the generated video."
-   },
-   "image_urls": {
-    "type": "array",
-    "desc": "URLs of reference images to incorporate into the video."
    }
   },
-  "output_schema": "VideoOutput",
   "pricing_text": "Billing is calculated per second of output video, by resolution. For **360p**, your request will cost **$0.03** per second; for **720p**, **$0.10** per second; for **1080p**, **$0.15** per second; and for **4K**, **$0.30** per second. A 10-second **1080p** clip costs **$1.50**, while the same clip at **360p** costs **$0.30**.",
   "model_id": "da724okregj82d4t9iq0",
   "reviewed_at": "2026-08-25T23:16:50.754Z",
   "page_url": "https://fal.ai/models/google/gemini-omni-flash/v1.1/reference-to-video/api",
-  "harvested_at": "2026-12-07T07:34:14.141Z"
+  "harvested_at": "2026-12-10T06:10:52.699Z"
  }
 }

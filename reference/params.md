@@ -12,14 +12,14 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
+| `seed` | 种子 | anyOf |
 | `duration` | 时长 | anyOf<br>默认 5 |
-| `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p"<br>默认 "1080p" |
+| `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "adaptive" |
+| `enable_thinking` | 端点参数 | boolean<br>默认 false |
 | `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 | `audio` | 音频 | boolean<br>默认 true |
-| `enable_thinking` | 端点参数 | boolean<br>默认 false |
-| `seed` | 种子 | anyOf |
-| `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "adaptive" |
+| `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p"<br>默认 "1080p" |
+| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
 
 **输入槽位**：`prompt`→`prompt`
 
@@ -29,14 +29,14 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
+| `seed` | 种子 | anyOf |
 | `duration` | 时长 | anyOf<br>默认 5 |
+| `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "adaptive" |
+| `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p"<br>默认 "1080p" |
 | `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 | `audio` | 音频 | boolean<br>默认 true |
-| `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p"<br>默认 "1080p" |
 | `enable_thinking` | 端点参数 | boolean<br>默认 false |
-| `seed` | 种子 | anyOf |
-| `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "adaptive" |
+| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`start_image_url` · `last`→`end_image_url`
 
@@ -46,15 +46,15 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
+| `seed` | 种子 | anyOf |
+| `duration` | 时长 | anyOf<br>默认 5 |
 | `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p"<br>默认 "1080p" |
 | `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 | `file_url` | 端点参数 | anyOf |
-| `duration` | 时长 | anyOf<br>默认 5 |
-| `audio` | 音频 | boolean<br>默认 true |
-| `enable_thinking` | 端点参数 | boolean<br>默认 false |
 | `web_url` | 端点参数 | anyOf |
-| `seed` | 种子 | anyOf |
+| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
+| `enable_thinking` | 端点参数 | boolean<br>默认 false |
+| `audio` | 音频 | boolean<br>默认 true |
 | `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "adaptive" |
 
 **输入槽位**：`prompt`→`prompt` · `video`→`reference_video_urls`(数组) · `audio`→`reference_audio_urls`(数组) · `refImages`→`reference_image_urls`(数组)
@@ -101,14 +101,14 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `return_last_frame` | 媒体输入 | boolean<br>默认 false |
-| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
-| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
-| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `end_user_id` | 端点参数 | anyOf |
-| `generate_audio` | 音频 | boolean<br>默认 true |
+| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
+| `return_last_frame` | 媒体输入 | boolean<br>默认 false |
 | `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
 | `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
+| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
+| `generate_audio` | 音频 | boolean<br>默认 true |
+| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
 
 **输入槽位**：`prompt`→`prompt`
 
@@ -118,14 +118,14 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `return_last_frame` | 媒体输入 | boolean<br>默认 false |
-| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
-| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
-| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `end_user_id` | 端点参数 | anyOf |
-| `generate_audio` | 音频 | boolean<br>默认 true |
+| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
+| `return_last_frame` | 媒体输入 | boolean<br>默认 false |
 | `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
 | `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
+| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
+| `generate_audio` | 音频 | boolean<br>默认 true |
+| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image_url` · `last`→`end_image_url`
 
@@ -135,14 +135,14 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `return_last_frame` | 媒体输入 | boolean<br>默认 false |
-| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
-| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
-| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `end_user_id` | 端点参数 | anyOf |
-| `generate_audio` | 音频 | boolean<br>默认 true |
+| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
+| `return_last_frame` | 媒体输入 | boolean<br>默认 false |
 | `resolution` | 分辨率 | string<br>enum: "480p" / "720p"<br>默认 "720p" |
 | `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
+| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
+| `generate_audio` | 音频 | boolean<br>默认 true |
+| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
 
 **输入槽位**：`prompt`→`prompt`
 
@@ -152,14 +152,14 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `return_last_frame` | 媒体输入 | boolean<br>默认 false |
-| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
-| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
-| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `end_user_id` | 端点参数 | anyOf |
-| `generate_audio` | 音频 | boolean<br>默认 true |
+| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
+| `return_last_frame` | 媒体输入 | boolean<br>默认 false |
 | `resolution` | 分辨率 | string<br>enum: "480p" / "720p"<br>默认 "720p" |
 | `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
+| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
+| `generate_audio` | 音频 | boolean<br>默认 true |
+| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image_url` · `last`→`end_image_url`
 
@@ -169,13 +169,13 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
-| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
-| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `end_user_id` | 端点参数 | anyOf |
-| `generate_audio` | 音频 | boolean<br>默认 true |
-| `resolution` | 分辨率 | string<br>enum: "480p" / "720p"<br>默认 "720p" |
+| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `return_last_frame` | 媒体输入 | boolean<br>默认 false |
+| `resolution` | 分辨率 | string<br>enum: "480p" / "720p"<br>默认 "720p" |
+| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
+| `generate_audio` | 音频 | boolean<br>默认 true |
+| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
 
 **输入槽位**：`prompt`→`prompt`
 
@@ -185,13 +185,13 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
-| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
-| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `end_user_id` | 端点参数 | anyOf |
-| `generate_audio` | 音频 | boolean<br>默认 true |
-| `resolution` | 分辨率 | string<br>enum: "480p" / "720p"<br>默认 "720p" |
+| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `return_last_frame` | 媒体输入 | boolean<br>默认 false |
+| `resolution` | 分辨率 | string<br>enum: "480p" / "720p"<br>默认 "720p" |
+| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
+| `generate_audio` | 音频 | boolean<br>默认 true |
+| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image_url` · `last`→`end_image_url`
 
@@ -201,14 +201,14 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
-| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
-| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
-| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `end_user_id` | 端点参数 | anyOf |
-| `generate_audio` | 音频 | boolean<br>默认 true |
+| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `return_last_frame` | 媒体输入 | boolean<br>默认 false |
+| `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
 | `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
+| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
+| `generate_audio` | 音频 | boolean<br>默认 true |
+| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15"<br>默认 "auto" |
 
 **输入槽位**：`prompt`→`prompt` · `video`→`video_urls`(数组) · `audio`→`audio_urls`(数组) · `refImages`→`image_urls`(数组)
 
@@ -293,16 +293,16 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
-| `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
-| `end_user_id` | 端点参数 | anyOf |
-| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `return_last_frame` | 媒体输入 | boolean<br>默认 false |
-| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15" / "16" / "17" / "18" / "19" / "20" / "21" / "22" / "23" / "24" / "25" / "26" / "27" / "28" / "29" / "30"<br>默认 "auto" |
-| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
-| `output_format` | 端点参数 | string<br>enum: "mp4" / "mov"<br>默认 "mp4" |
 | `draft` | 端点参数 | boolean<br>默认 false |
+| `end_user_id` | 端点参数 | anyOf |
+| `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
+| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15" / "16" / "17" / "18" / "19" / "20" / "21" / "22" / "23" / "24" / "25" / "26" / "27" / "28" / "29" / "30"<br>默认 "auto" |
+| `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
 | `generate_audio` | 音频 | boolean<br>默认 true |
+| `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
+| `output_format` | 端点参数 | string<br>enum: "mp4" / "mov"<br>默认 "mp4" |
+| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
 
 **输入槽位**：`prompt`→`prompt`
 
@@ -312,16 +312,16 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
-| `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
-| `end_user_id` | 端点参数 | anyOf |
 | `return_last_frame` | 媒体输入 | boolean<br>默认 false |
+| `draft` | 端点参数 | boolean<br>默认 false |
+| `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
 | `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15" / "16" / "17" / "18" / "19" / "20" / "21" / "22" / "23" / "24" / "25" / "26" / "27" / "28" / "29" / "30"<br>默认 "auto" |
 | `aspect_ratio` | 画幅 | string<br>默认 "auto" |
-| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
-| `output_format` | 端点参数 | string<br>enum: "mp4" / "mov"<br>默认 "mp4" |
-| `draft` | 端点参数 | boolean<br>默认 false |
+| `end_user_id` | 端点参数 | anyOf |
+| `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
 | `generate_audio` | 音频 | boolean<br>默认 true |
+| `output_format` | 端点参数 | string<br>enum: "mp4" / "mov"<br>默认 "mp4" |
+| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image_url` · `last`→`end_image_url`
 
@@ -331,18 +331,18 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `draft` | 端点参数 | boolean<br>默认 false |
+| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15" / "16" / "17" / "18" / "19" / "20" / "21" / "22" / "23" / "24" / "25" / "26" / "27" / "28" / "29" / "30"<br>默认 "auto" |
+| `seed` | 种子 | anyOf |
+| `return_last_frame` | 媒体输入 | boolean<br>默认 false |
+| `end_user_id` | 端点参数 | anyOf |
 | `resolution` | 分辨率 | string<br>enum: "480p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
 | `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
-| `return_last_frame` | 媒体输入 | boolean<br>默认 false |
-| `task` | 端点参数 | string<br>enum: "auto" / "reference" / "editing" / "extension"<br>默认 "reference" |
-| `seed` | 种子 | anyOf |
-| `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
-| `end_user_id` | 端点参数 | anyOf |
-| `duration` | 时长 | string<br>enum: "auto" / "4" / "5" / "6" / "7" / "8" / "9" / "10" / "11" / "12" / "13" / "14" / "15" / "16" / "17" / "18" / "19" / "20" / "21" / "22" / "23" / "24" / "25" / "26" / "27" / "28" / "29" / "30"<br>默认 "auto" |
-| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
-| `output_format` | 端点参数 | string<br>enum: "mp4" / "mov"<br>默认 "mp4" |
-| `draft` | 端点参数 | boolean<br>默认 false |
 | `generate_audio` | 音频 | boolean<br>默认 true |
+| `bitrate_mode` | 端点参数 | string<br>enum: "standard" / "high"<br>默认 "standard" |
+| `output_format` | 端点参数 | string<br>enum: "mp4" / "mov"<br>默认 "mp4" |
+| `task` | 端点参数 | string<br>enum: "auto" / "reference" / "editing" / "extension"<br>默认 "reference" |
+| `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
 
 **输入槽位**：`prompt`→`prompt` · `video`→`video_urls`(数组) · `audio`→`audio_urls`(数组) · `refImages`→`image_urls`(数组)
 
@@ -352,10 +352,10 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `resolution` | 分辨率 | string<br>enum: "1080p" / "4k"<br>默认 "1080p" |
+| `draft_id` | 端点参数 | string<br>**必填** |
 | `codec` | 端点参数 | string<br>enum: "auto" / "H264" / "H265"<br>默认 "auto" |
 | `output_format` | 端点参数 | string<br>enum: "mp4" / "mov"<br>默认 "mp4" |
-| `draft_id` | 端点参数 | string<br>**必填** |
-| `resolution` | 分辨率 | string<br>enum: "1080p" / "4k"<br>默认 "1080p" |
 
 **价格**：resolution=480p $0.2205/s · resolution=720p $0.473/s · resolution=1080p $1.164/s · resolution=4k $1.84/s
 
@@ -468,14 +468,14 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `seed` | 种子 | anyOf |
-| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "2K" / "4K"<br>默认 "2K" |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
-| `aspect_ratio` | 画幅 | string<br>enum: "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "16:9" |
 | `duration` | 时长 | integer<br>默认 5 |
-| `prompt_expansion_mode` | 端点参数 | anyOf<br>默认 "balanced" |
-| `target_audio_url` | 音频 | anyOf |
 | `sync_mode` | 端点参数 | boolean<br>默认 false |
+| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "2K" / "4K"<br>默认 "2K" |
+| `aspect_ratio` | 画幅 | string<br>enum: "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "16:9" |
+| `target_audio_url` | 音频 | anyOf |
+| `prompt_expansion_mode` | 端点参数 | anyOf<br>默认 "balanced" |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
+| `seed` | 种子 | anyOf |
 
 **输入槽位**：`prompt`→`prompt`
 
@@ -485,13 +485,13 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `seed` | 种子 | anyOf |
-| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "2K" / "4K"<br>默认 "2K" |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 | `duration` | 时长 | integer<br>默认 5 |
-| `target_audio_url` | 音频 | anyOf |
 | `sync_mode` | 端点参数 | boolean<br>默认 false |
+| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "2K" / "4K"<br>默认 "2K" |
+| `target_audio_url` | 音频 | anyOf |
 | `prompt_expansion_mode` | 端点参数 | anyOf<br>默认 "balanced" |
+| `seed` | 种子 | anyOf |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image_url` · `last`→`end_image_url`
 
@@ -501,14 +501,14 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `seed` | 种子 | anyOf |
-| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "2K" / "4K"<br>默认 "2K" |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
-| `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "adaptive" |
 | `duration` | 时长 | integer<br>默认 5 |
-| `target_audio_url` | 音频 | anyOf |
 | `sync_mode` | 端点参数 | boolean<br>默认 false |
+| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "2K" / "4K"<br>默认 "2K" |
+| `target_audio_url` | 音频 | anyOf |
 | `prompt_expansion_mode` | 端点参数 | anyOf<br>默认 "balanced" |
+| `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "adaptive" |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
+| `seed` | 种子 | anyOf |
 
 **输入槽位**：`prompt`→`prompt` · `video`→`reference_video_urls`(数组) · `audio`→`reference_audio_urls`(数组) · `refImages`→`reference_image_urls`(数组)
 
@@ -585,115 +585,115 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `seed` | 种子 | anyOf |
 | `target_audio_url` | 音频 | anyOf |
-| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P"<br>默认 "768P" |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 | `duration` | 时长 | number<br>默认 5 |
+| `sync_mode` | 端点参数 | boolean<br>默认 false |
 | `prompt_expansion_mode` | 端点参数 | string<br>默认 "balanced"<br>**必填** |
 | `aspect_ratio` | 画幅 | string<br>enum: "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "16:9" |
-| `sync_mode` | 端点参数 | boolean<br>默认 false |
-| `seed` | 种子 | anyOf |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
+| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P"<br>默认 "768P" |
 
 **输入槽位**：`prompt`→`prompt`
 
-**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s · resolution=2k $0.32/s
+**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s
 
 ### fal · i2v → `minimax/h3-max/image-to-video`
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `seed` | 种子 | anyOf |
 | `target_audio_url` | 音频 | anyOf |
-| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P"<br>默认 "768P" |
 | `duration` | 时长 | number<br>默认 5 |
+| `sync_mode` | 端点参数 | boolean<br>默认 false |
 | `prompt_expansion_mode` | 端点参数 | string<br>默认 "balanced"<br>**必填** |
 | `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
-| `sync_mode` | 端点参数 | boolean<br>默认 false |
-| `seed` | 种子 | anyOf |
+| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P"<br>默认 "768P" |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image_url` · `last`→`end_image_url`
 
-**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s · resolution=2k $0.32/s
+**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s
 
 ### fal · ref → `minimax/h3-max/reference-to-video`
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `target_audio_url` | 音频 | anyOf |
+| `middle_image_url` | 媒体输入 | anyOf |
+| `sync_mode` | 端点参数 | boolean<br>默认 false |
+| `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "adaptive" |
 | `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P"<br>默认 "768P" |
 | `reference_conditions` | 媒体输入 | array |
-| `middle_frame_time` | 媒体输入 | anyOf |
-| `prompt_expansion_mode` | 端点参数 | string<br>默认 "balanced"<br>**必填** |
 | `seed` | 种子 | anyOf |
-| `middle_image_url` | 媒体输入 | anyOf |
-| `target_audio_url` | 音频 | anyOf |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
+| `middle_frame_time` | 媒体输入 | anyOf |
 | `duration` | 时长 | number<br>默认 5 |
-| `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "adaptive" |
-| `sync_mode` | 端点参数 | boolean<br>默认 false |
+| `prompt_expansion_mode` | 端点参数 | string<br>默认 "balanced"<br>**必填** |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image_url` · `last`→`end_image_url` · `video`→`reference_video_urls`(数组) · `audio`→`reference_audio_urls`(数组) · `refImages`→`reference_image_urls`(数组)
 
-**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s · resolution=2k $0.32/s
+**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s
 
 ### fal · extend → `minimax/h3-max/extend-video`
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
-| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P" / "2K"<br>默认 "768P" |
-| `output` | 端点参数 | string<br>enum: "extended" / "continuation"<br>默认 "extended" |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
+| `seed` | 种子 | anyOf |
 | `duration` | 时长 | number<br>默认 5 |
 | `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
-| `seed` | 种子 | anyOf |
+| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
+| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P" / "2K"<br>默认 "768P" |
+| `output` | 端点参数 | string<br>enum: "extended" / "continuation"<br>默认 "extended" |
 
 **输入槽位**：`prompt`→`prompt` · `video`→`video_url` · `audio`→`reference_audio_urls`(数组)
 
-**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s · resolution=2k $0.32/s
+**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s
 
 ### fal · relight → `minimax/h3-max/relight`
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `reference_image_url` | 媒体输入 | string<br>**必填** |
-| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P" / "2K"<br>默认 "768P" |
-| `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "16:9" |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
-| `sync_mode` | 端点参数 | boolean<br>默认 false |
 | `seed` | 种子 | anyOf |
+| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P" / "2K"<br>默认 "768P" |
+| `reference_image_url` | 媒体输入 | string<br>**必填** |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
+| `aspect_ratio` | 画幅 | string<br>enum: "adaptive" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "16:9" |
+| `sync_mode` | 端点参数 | boolean<br>默认 false |
 
 **输入槽位**：`video`→`video_url`
 
-**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s · resolution=2k $0.32/s
+**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s
 
 ### fal · recast → `minimax/h3-max/recast`
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `enhance_realism` | 端点参数 | boolean<br>默认 false |
+| `resolution` | 分辨率 | string<br>enum: "768P" / "1080P"<br>默认 "1080P" |
 | `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 | `seed` | 种子 | anyOf |
-| `resolution` | 分辨率 | string<br>enum: "768P" / "1080P"<br>默认 "1080P" |
-| `enhance_realism` | 端点参数 | boolean<br>默认 false |
 
 **输入槽位**：`prompt`→`prompt` · `video`→`video_url` · `refImages`→`reference_image_urls`(数组)
 
-**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s · resolution=2k $0.32/s
+**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s
 
 ### fal · insert → `minimax/h3-max/insert-video`
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
-| `start_time` | 端点参数 | number<br>**必填** |
-| `resume_time` | 端点参数 | number<br>**必填** |
-| `resolution` | 分辨率 | string<br>enum: "480p" / "768p"<br>默认 "768p" |
-| `duration` | 时长 | number<br>默认 5 |
-| `reference_video_urls` | 媒体输入 | array |
 | `color_match` | 端点参数 | boolean<br>默认 true |
 | `seed` | 种子 | anyOf |
+| `duration` | 时长 | number<br>默认 5 |
+| `reference_video_urls` | 媒体输入 | array |
+| `resume_time` | 端点参数 | number<br>**必填** |
+| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
+| `start_time` | 端点参数 | number<br>**必填** |
+| `resolution` | 分辨率 | string<br>enum: "480p" / "768p"<br>默认 "768p" |
 
 **输入槽位**：`prompt`→`prompt` · `video`→`video_url` · `refImages`→`reference_image_urls`(数组)
 
-**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s · resolution=2k $0.32/s
+**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s
 
 ### fal · 3d → `minimax/h3-max/3d-to-video`
 
@@ -705,39 +705,39 @@
 
 **输入槽位**：`prompt`→`prompt` · `video`→`video_url` · `refImages`→`reference_image_urls`(数组)
 
-**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s · resolution=2k $0.32/s
+**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s
 
 ### fal · camera → `minimax/h3-max/camera-controls`
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P"<br>默认 "480P" |
-| `free_camera_preset` | 端点参数 | anyOf |
 | `camera_poses_scale` | 端点参数 | number<br>默认 1 |
-| `camera_trajectory` | 端点参数 | array |
+| `camera_poses` | 端点参数 | anyOf |
 | `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 | `duration` | 时长 | number<br>默认 5 |
-| `camera_poses` | 端点参数 | anyOf |
-| `prompt_expansion_mode` | 端点参数 | string<br>默认 "balanced"<br>**必填** |
+| `free_camera_preset` | 端点参数 | anyOf |
+| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P"<br>默认 "480P" |
 | `sync_mode` | 端点参数 | boolean<br>默认 false |
 | `seed` | 种子 | anyOf |
+| `prompt_expansion_mode` | 端点参数 | string<br>默认 "balanced"<br>**必填** |
+| `camera_trajectory` | 端点参数 | array |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image_url`
 
-**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s · resolution=2k $0.32/s
+**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s
 
 ### fal · lipsync → `minimax/h3-max/lip-sync/image-to-video`
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `seed` | 种子 | anyOf |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 | `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P" / "2K"<br>默认 "768P" |
 | `enable_transcription` | 端点参数 | boolean<br>默认 true |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
-| `seed` | 种子 | anyOf |
 
 **输入槽位**：`images`→`image_url` · `audio`→`audio_url`(数组)
 
-**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s · resolution=2k $0.32/s
+**价格**：resolution=480p $0.05/s · resolution=768p $0.08/s · resolution=1080p $0.16/s
 
 ### replicate — 不可用（Replicate 没有 minimax/h3-max（可用近似：minimax/h3 或 h3-highspeed））
 
@@ -750,50 +750,50 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `seed` | 种子 | anyOf |
 | `target_audio_url` | 音频 | anyOf |
-| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P"<br>默认 "768P" |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 | `duration` | 时长 | number<br>默认 5 |
+| `sync_mode` | 端点参数 | boolean<br>默认 false |
 | `prompt_expansion_mode` | 端点参数 | string<br>默认 "balanced"<br>**必填** |
 | `aspect_ratio` | 画幅 | string<br>enum: "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "16:9" |
-| `sync_mode` | 端点参数 | boolean<br>默认 false |
-| `seed` | 种子 | anyOf |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
+| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P"<br>默认 "768P" |
 
 **输入槽位**：`prompt`→`prompt`
 
-**价格**：resolution=480p $0.025/s · resolution=768p $0.04/s · resolution=1080p $0.08/s · resolution=2k $0.16/s
+**价格**：resolution=480p $0.025/s · resolution=768p $0.04/s · resolution=1080p $0.08/s
 
 ### fal · i2v → `minimax/h3-max-turbo/image-to-video`
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `seed` | 种子 | anyOf |
+| `duration` | 时长 | number<br>默认 5 |
+| `sync_mode` | 端点参数 | boolean<br>默认 false |
+| `prompt_expansion_mode` | 端点参数 | string<br>默认 "balanced"<br>**必填** |
 | `target_audio_url` | 音频 | anyOf |
 | `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P"<br>默认 "768P" |
-| `duration` | 时长 | number<br>默认 5 |
-| `prompt_expansion_mode` | 端点参数 | string<br>默认 "balanced"<br>**必填** |
 | `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
-| `sync_mode` | 端点参数 | boolean<br>默认 false |
-| `seed` | 种子 | anyOf |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image_url` · `last`→`end_image_url`
 
-**价格**：resolution=480p $0.025/s · resolution=768p $0.04/s · resolution=1080p $0.08/s · resolution=2k $0.16/s
+**价格**：resolution=480p $0.025/s · resolution=768p $0.04/s · resolution=1080p $0.08/s
 
 ### fal · extend → `minimax/h3-max-turbo/extend-video`
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
-| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
-| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P" / "2K"<br>默认 "768P" |
-| `output` | 端点参数 | string<br>enum: "extended" / "continuation"<br>默认 "extended" |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
+| `seed` | 种子 | anyOf |
 | `duration` | 时长 | number<br>默认 5 |
 | `aspect_ratio` | 画幅 | string<br>enum: "auto" / "21:9" / "16:9" / "4:3" / "1:1" / "3:4" / "9:16"<br>默认 "auto" |
-| `seed` | 种子 | anyOf |
+| `output` | 端点参数 | string<br>enum: "extended" / "continuation"<br>默认 "extended" |
+| `resolution` | 分辨率 | string<br>enum: "480P" / "768P" / "1080P" / "2K"<br>默认 "768P" |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
+| `enable_prompt_expansion` | 端点参数 | boolean<br>默认 true |
 
 **输入槽位**：`prompt`→`prompt` · `video`→`video_url` · `audio`→`reference_audio_urls`(数组)
 
-**价格**：resolution=480p $0.025/s · resolution=768p $0.04/s · resolution=1080p $0.08/s · resolution=2k $0.16/s
+**价格**：resolution=480p $0.025/s · resolution=768p $0.04/s · resolution=1080p $0.08/s
 
 ### replicate — 不可用（Replicate 无同名模型；最近似 minimax/h3-highspeed（无 resolution/seed/extend））
 
@@ -807,8 +807,8 @@
 | 参数 | 语义 | 规格 |
 |---|---|---|
 | `aspect_ratio` | 画幅 | string<br>enum: "16:9" / "9:16"<br>默认 "16:9" |
-| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 | `duration` | 时长 | integer<br>默认 8 |
+| `enable_safety_checker` | 端点参数 | boolean<br>默认 true |
 
 **输入槽位**：`prompt`→`prompt`
 
@@ -856,9 +856,9 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `aspect_ratio` | 画幅 | string<br>enum: "16:9" / "9:16"<br>默认 "16:9" |
 | `duration` | 时长 | integer<br>默认 8 |
 | `resolution` | 分辨率 | string<br>enum: "360p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
-| `aspect_ratio` | 画幅 | string<br>enum: "16:9" / "9:16"<br>默认 "16:9" |
 
 **输入槽位**：`prompt`→`prompt`
 
@@ -868,9 +868,9 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `aspect_ratio` | 画幅 | string<br>enum: "16:9" / "9:16"<br>默认 "16:9" |
 | `duration` | 时长 | integer<br>默认 8 |
 | `resolution` | 分辨率 | string<br>enum: "360p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
-| `aspect_ratio` | 画幅 | string<br>enum: "16:9" / "9:16"<br>默认 "16:9" |
 
 **输入槽位**：`prompt`→`prompt` · `images`→`image_url` · `last`→`end_image_url`
 
@@ -890,9 +890,9 @@
 
 | 参数 | 语义 | 规格 |
 |---|---|---|
+| `aspect_ratio` | 画幅 | string<br>enum: "16:9" / "9:16"<br>默认 "16:9" |
 | `duration` | 时长 | integer<br>默认 8 |
 | `resolution` | 分辨率 | string<br>enum: "360p" / "720p" / "1080p" / "4k"<br>默认 "720p" |
-| `aspect_ratio` | 画幅 | string<br>enum: "16:9" / "9:16"<br>默认 "16:9" |
 
 **输入槽位**：`prompt`→`prompt` · `video`→`reference_video_urls`(数组) · `refImages`→`image_urls`(数组)
 

@@ -52,7 +52,8 @@ node ~/.agents/skills/video-forge/scripts/budget.mjs --check
 video-forge/
 ├── SKILL.md
 ├── models.json                  # registry v2：channels[ch].ops[op] = path/slug + inputs + params + price；asr 段（whisper 端点/单价）
-├── providers/                   # fal-video.mjs / replicate-video.mjs / tts-*
+├── providers/                   # fal-video.mjs / replicate-video.mjs（薄封装）/ tts-*
+├── lib/                         # vendored forge-core（sha256 锁）
 ├── reference/
 │   ├── channels.md              # 双通道：可用性/字段名对照/价格/切换语义
 │   ├── params.md                # 参数总表（生成物）
