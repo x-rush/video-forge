@@ -16,6 +16,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const LOG = join(HERE, "gen-log.jsonl");
 const CONF = join(HERE, "budget.json");
 const usd = (n) => "$" + n.toFixed(2);
+const usd4 = (n) => "$" + n.toFixed(4);
 
 function loadEntries() {
   if (!existsSync(LOG)) return [];
@@ -66,6 +67,7 @@ const all = loadEntries();
 const today = all.filter((e) => sameDay(new Date(e.ts), now));
 const month = all.filter((e) => sameMonth(new Date(e.ts), now));
 const videoSum = (arr) => arr.filter((e) => e.purpose === "video").reduce((s, e) => s + (e.est_usd ?? 0), 0);
+const asrSum = (arr) => arr.filter((e) => e.purpose === "asr").reduce((s, e) => s + (e.est_usd ?? 0), 0);
 const ttsChars = (arr, ch) => arr.filter((e) => e.purpose === "tts" && (ch ? e.channel === ch : true)).reduce((s, e) => s + (e.chars ?? 0), 0);
 const budget = loadBudget();
 
@@ -77,9 +79,10 @@ if (args[0] === "--balance") {
 }
 
 if (args[0] === "--check") {
-  const v = videoSum(month), cE = ttsChars(month, "elevenlabs"), cV = ttsChars(month, "volc");
-  const parts = [`本月视频 ${usd(v)}（${month.filter((e) => e.purpose === "video").length} 发）· TTS ${cE}+${cV} 字符`];
-  const overV = budget?.monthly_usd && v >= budget.monthly_usd;
+  const v = videoSum(month), asr = asrSum(month), cE = ttsChars(month, "elevenlabs"), cV = ttsChars(month, "volc");
+  const videoRows = month.filter((e) => e.purpose === "video"); const paid = videoRows.filter((e) => (e.est_usd ?? 0) > 0).length; const resumes = videoRows.length - paid;
+  const parts = [`本月视频 ${usd(v)}（${paid} 发${resumes ? ` + ${resumes} resume` : ""}）· ASR ${usd4(asr)} · TTS ${cE}+${cV} 字符`];
+  const overV = budget?.monthly_usd && (v + asr) >= budget.monthly_usd;
   const overT = budget?.monthly_tts_chars && Math.max(cE, cV) >= budget.monthly_tts_chars;
   if (budget?.monthly_usd) parts.push(`视频 ${usd(v)}/${usd(budget.monthly_usd)}`);
   if (budget?.monthly_tts_chars) parts.push(`TTS ${Math.max(cE, cV)}/${budget.monthly_tts_chars}字/通道`);
@@ -89,8 +92,10 @@ if (args[0] === "--check") {
 
 const bal = await fetchFalBalance();
 console.log("══ video-forge 预算报表 ══");
-console.log(`视频 今日：${usd(videoSum(today))}（${today.filter((e) => e.purpose === "video").length} 发）`);
-console.log(`视频 本月：${usd(videoSum(month))}（${month.filter((e) => e.purpose === "video").length} 发）`);
+const todayVideo = today.filter((e) => e.purpose === "video"); const todayPaid = todayVideo.filter((e) => (e.est_usd ?? 0) > 0).length;
+console.log(`视频 今日：${usd(videoSum(today))}（${todayPaid} 发）· ASR 今日：${usd4(asrSum(today))}`);
+const monthVideo = month.filter((e) => e.purpose === "video"); const monthPaid = monthVideo.filter((e) => (e.est_usd ?? 0) > 0).length; const monthResume = monthVideo.length - monthPaid;
+console.log(`视频 本月：${usd(videoSum(month))}（${monthPaid} 发${monthResume ? ` + ${monthResume} resume` : ""}）`);
 console.log(`视频 累计：${usd(videoSum(all))}（${all.filter((e) => e.purpose === "video").length} 发）`);
 const byModel = {};
 for (const e of month.filter((x) => x.purpose === "video")) (byModel[`${e.channel}/${e.model}`] ??= { n: 0, usd: 0 }), byModel[`${e.channel}/${e.model}`].n++, byModel[`${e.channel}/${e.model}`].usd += e.est_usd ?? 0;
@@ -98,14 +103,15 @@ if (Object.keys(byModel).length) {
   console.log("本月视频明细：");
   for (const [m, v] of Object.entries(byModel)) console.log(`  ${m.padEnd(18)} ${String(v.n).padStart(3)} 发  ${usd(v.usd)}`);
 }
+if (asrSum(month)) console.log(`ASR 本月：${usd4(asrSum(month))}（${month.filter((e) => e.purpose === "asr").length} 次）`);
 for (const ch of ["elevenlabs", "volc"]) {
   const c = ttsChars(month, ch);
   if (c) console.log(`TTS 本月 ${ch}：${c} 字符（${month.filter((e) => e.purpose === "tts" && e.channel === ch).length} 稿）`);
 }
 if (budget?.monthly_usd || budget?.monthly_tts_chars) {
   if (budget.monthly_usd) {
-    const pct = (videoSum(month) / budget.monthly_usd) * 100;
-    console.log(`fal 月预算：${usd(videoSum(month))}/${usd(budget.monthly_usd)}（${pct.toFixed(0)}%）`);
+    const pct = ((videoSum(month) + asrSum(month)) / budget.monthly_usd) * 100;
+    console.log(`fal 月预算：${usd(videoSum(month) + asrSum(month))}/${usd(budget.monthly_usd)}（${pct.toFixed(0)}%）`);
     if (pct >= 100) console.log("[BLOCKED:BUDGET] ⛔ 视频已超月预算：继续生成须用户明示同意");
     else if (pct >= 80) console.log("⚠️ 已用 ≥80%：生成前提醒余量");
   }

@@ -4943,6 +4943,15 @@
       }
     }
   },
+  "asr": {
+    "fal": {
+      "endpoint": "fal-ai/whisper",
+      "model": "whisper",
+      "price_per_minute_usd": 0.005,
+      "price_note": "按时长计费（量级约 $0.005/min，实扣以控制台为准）",
+      "docs": "https://fal.ai/models/fal-ai/whisper"
+    }
+  },
   "tts": {
     "elevenlabs": {
       "default_model": "eleven_flash_v2_5",

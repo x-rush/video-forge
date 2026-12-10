@@ -39,3 +39,12 @@
 
 - image-forge 已用"无效 FAL_KEY + 有效 Replicate"完成真实演练（$0.02，自动切换成功）。
 - video-forge 使用同一失败判定（submit 阶段 401/402/403/404/429/5xx/无 key 才切换；持有 request_id/prediction id 后只 `--resume`），已离线单测；如需真实演练，命令见 channels.md，成本约 $0.14–0.175（wan30 480p×4–5s）。
+
+## 追加：P1 任务控制 + ASR 入账（2026-12-10）
+
+- **`--resume` 账本推断**：fal 图生视频 request 在不传 `--model/--provider/--op` 时自动反查为 `fal:i2v`，重取成功（est $0）。
+- **`--cancel` 双通道**：Replicate 已完成 prediction 取消请求被接受；fal 已完成 request 走 404 分支（不误报成功）。
+- **`--upload` + `--dry-run` 不联网**：4.9MB 视频输入 dry-run 打印"跳过上传"。
+- **`gen-srt` 接入 registry + 记账**：6.2s 中文语音 → 2 条字幕；账本 `purpose=asr / est_usd=0.0005`；`budget.mjs` 显示 `ASR 本月 $0.0005` 且计入 fal 月预算门。
+- **`gen-tts` 缺 key 话术修复**：不再出现"写入 undefined"。
+- **`--n` 死旗标移除**；`--timeout` 暴露（默认 900s）。

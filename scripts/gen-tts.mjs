@@ -39,7 +39,10 @@ if (!apiKey && providerDef.auth_file) {
   const p = join(SKILL, providerDef.auth_file);
   if (existsSync(p)) apiKey = readFileSync(p, "utf8").trim();
 }
-if (!apiKey) die(`缺少鉴权：设环境变量 ${authEnvNames.join(" 或 ")}，或写入 ${providerDef.auth_file}（已 gitignore）`);
+if (!apiKey) {
+  const hint = `设环境变量 ${authEnvNames.join(" 或 ")}` + (providerDef.auth_file ? `，或写入 ${providerDef.auth_file}（已 gitignore）` : "");
+  die(`缺少鉴权：${hint}`);
+}
 
 async function main() {
   const provider = await import(`../providers/tts-${channelName}.mjs`);

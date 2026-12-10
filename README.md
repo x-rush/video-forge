@@ -34,7 +34,9 @@ node $GEN --model h3-max-turbo --image first.png --prompt "镜头推进"
 node $GEN --model wan30 --video-input clip.mp4 --prompt "改成赛博朋克色调"
 node $GEN --model seedance25 --provider replicate --prompt "…" --resolution 480p --duration 5
 node $GEN --model seedance25 --prompt "…" --dry-run      # 只校验+估价（无需 key）
-node $GEN --resume <request_id/prediction_id>             # 重取，不重复扣费
+node $GEN --resume <request_id/prediction_id>             # 重取，不重复扣费（自动反查通道/操作）
+node $GEN --cancel <request_id/prediction_id>             # 取消任务（fal queue / Replicate prediction）
+node $GEN --model wan30 --provider replicate --video-input clip.mp4 --upload --dry-run   # 大文件走 Files API（dry-run 不联网）
 
 node ~/.agents/skills/video-forge/scripts/gen-tts.mjs --text "…" --out vo.mp3
 node ~/.agents/skills/video-forge/scripts/assemble.mjs --video video.mp4 --voiceover vo.mp3 --duck
@@ -49,7 +51,7 @@ node ~/.agents/skills/video-forge/scripts/budget.mjs --check
 ```
 video-forge/
 ├── SKILL.md
-├── models.json                  # registry v2：channels[ch].ops[op] = path/slug + inputs + params + price
+├── models.json                  # registry v2：channels[ch].ops[op] = path/slug + inputs + params + price；asr 段（whisper 端点/单价）
 ├── providers/                   # fal-video.mjs / replicate-video.mjs / tts-*
 ├── reference/
 │   ├── channels.md              # 双通道：可用性/字段名对照/价格/切换语义

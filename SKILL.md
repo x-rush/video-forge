@@ -26,7 +26,7 @@ export VOLC_TTS_API_KEY=...        # 中文配音（豆包 seed-tts V3）
 - `<skill>/scripts/gen-tts.mjs` — 配音（ElevenLabs / 火山豆包，字符记账 + 余量）
 - `<skill>/scripts/assemble.mjs` — ffmpeg 合成（视频+配音+BGM 闪避；`--srt` 烧字幕）
 - `<skill>/scripts/inspect.mjs` — 交付前审看（ffprobe 摘要 + 均匀抽帧）
-- `<skill>/scripts/gen-srt.mjs` — whisper 语音识别生成字幕
+- `<skill>/scripts/gen-srt.mjs` — whisper 语音识别生成字幕（端点/单价来自 `models.json` 的 `asr` 段，成功入账本）
 - `<skill>/scripts/budget.mjs` — 双轴预算报表（视频美元 / TTS 字符）
 - `<skill>/scripts/harvest-replicate.mjs` — Replicate schema/价格采集与漂移检查（**免 token**）
 - `<skill>/scripts/harvest-fal.mjs` — fal 38 个 fal 端点 的 schema/价格文本采集与漂移检查（**免 token**）
@@ -62,6 +62,10 @@ node $GEN --model seedance25 --provider replicate --prompt "…" --resolution 48
 # 6) 预检（不提交、不需要 key）
 node $GEN --model seedance25 --prompt "…" --resolution 480p --dry-run
 
+# 7) 取消 / 恢复（ID 可从账本自动反查 model/通道/操作）
+node $GEN --cancel <request_id/prediction_id>
+node $GEN --resume <request_id/prediction_id>
+
 # 7) 配音 + 合成 + 看片
 node <skill>/scripts/gen-tts.mjs --text "大家好，欢迎收看本期节目。" --out vo.mp3
 node <skill>/scripts/assemble.mjs --video out/video.mp4 --voiceover vo.mp3 --bgm bgm.mp3 --duck
@@ -77,7 +81,8 @@ node <skill>/scripts/budget.mjs --check
    - 文生视频/编辑 → `wan30`（fal）；图生视频 → `h3-max-turbo`（fal，i2v 性价比）；高质感叙事 → `seedance20/25`；原生音频 → `omni-flash-11`；2K/4K → `h3`。
    - 想便宜 → 对照 `channels.md` 价格表；`h3-max` 系与 `omni-flash v1` 在 Replicate 无对应。
 4. **参数**：`reference/params.md` 或 `--list`。分辨率未传时 CLI 取**枚举第一档（最便宜）**并显式下发——避免 worker 默认 1080p 多花钱。
-5. **`--dry-run` 预检**：确认端点/请求体/估价；校验不过会指出参数不在表/枚举不符/缺必填。
+5. **`--dry-run` 预检**：确认端点/请求体/估价；校验不过会指出参数不在表/枚举不符/缺必填。`--upload` 在 dry-run 下不联网。
+5b. **取消/恢复**：`--cancel <id>` / `--resume <id>` 会从账本反查通道与操作，无需手记 `--provider/--op`；`--timeout` 可调轮询上限（默认 900s）。
 6. **一次生成 → ffprobe 校验（时长/分辨率/音轨）→ 交付前 `inspect.mjs` 抽帧审看**，让用户确认再迭代（每次迭代告知成本）。
 7. **合成**：默认丢弃原片音轨；`--clip-volume` 保留原生；`--srt` 烧字幕（口播标配）。
 8. **配音分工**：中文 → `--channel volc`；英文 → `--channel elevenlabs`。
