@@ -63,11 +63,14 @@ node $GEN --model seedance25 --provider replicate --prompt "…" --resolution 48
 # 6) 预检（不提交、不需要 key）
 node $GEN --model seedance25 --prompt "…" --resolution 480p --dry-run
 
+# 6b) 体检：确认生成通道密钥可用（零成本，不提交任务；批量前先跑）
+node $GEN --check
+
 # 7) 取消 / 恢复（ID 可从账本自动反查 model/通道/操作）
 node $GEN --cancel <request_id/prediction_id>
 node $GEN --resume <request_id/prediction_id>
 
-# 7) 配音 + 合成 + 看片
+# 8) 配音 + 合成 + 看片
 node <skill>/scripts/gen-tts.mjs --text "大家好，欢迎收看本期节目。" --out vo.mp3
 node <skill>/scripts/assemble.mjs --video out/video.mp4 --voiceover vo.mp3 --bgm bgm.mp3 --duck
 node <skill>/scripts/inspect.mjs --input out/video.mp4

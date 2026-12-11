@@ -17,6 +17,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve, extname } from 'node:path';
+import { homedir } from 'node:os';
+import { probeFalAuth, probeReplicateAuth } from '../lib/forge-core.mjs';
 import { execFileSync } from 'node:child_process';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -36,7 +38,7 @@ function parseVal(v) { if (v === 'true') return true; if (v === 'false') return 
 // ---------------- 参数解析 ----------------
 function parseArgs() {
   const a = { model: null, prompt: null, images: [], last: null, videos: [], audios: [], op: null, provider: null,
-    params: {}, out: null, n: 1, dryRun: false, list: false, report: false, resume: null, fallback: true,
+    params: {}, out: null, n: 1, dryRun: false, list: false, report: false, check: false, resume: null, fallback: true,
     allowUnknown: false, upload: false, force: false, timeout: 900000, resolution: null, aspect: null, duration: null, seed: null,
     noAudio: false, advanced: null, given: new Set() };
   const argv = process.argv.slice(2);
@@ -61,6 +63,7 @@ function parseArgs() {
     else if (k === '--dry-run') a.dryRun = true;
     else if (k === '--list' || k === '--intent') a.list = true;
     else if (k === '--report') a.report = true;
+    else if (k === '--check') a.check = true;
     else if (k === '--resume') a.resume = next();
     else if (k === '--cancel') a.cancel = next();
     else if (k === '--no-fallback') a.fallback = false;
@@ -278,12 +281,26 @@ function estimate(chCfg, params, op, model, n, fullBody = params) {
 }
 
 // ---------------- 鉴权 / provider ----------------
+function keyPaths(channel) {
+  const cfg = REG.providers[channel] ?? {};
+  const paths = [];
+  if (cfg.auth_file) paths.push(join(SKILL, cfg.auth_file));
+  paths.push(join(homedir(), '.dsh', 'keys', channel));
+  return paths;
+}
 function resolveKey(channel) {
   const cfg = REG.providers[channel] ?? {};
   const names = Array.isArray(cfg.auth_env) ? cfg.auth_env : [cfg.auth_env].filter(Boolean);
   for (const n of names) if (process.env[n]) return process.env[n];
-  if (cfg.auth_file) { const f = join(SKILL, cfg.auth_file); if (existsSync(f)) { const t = readFileSync(f, 'utf8').trim(); if (t) return t; } }
+  for (const f of keyPaths(channel)) if (existsSync(f)) { const t = readFileSync(f, 'utf8').trim().split(/\r?\n/)[0].trim(); if (t) return t; }
   return null;
+}
+function keySource(channel) {
+  const cfg = REG.providers[channel] ?? {};
+  const names = Array.isArray(cfg.auth_env) ? cfg.auth_env : [cfg.auth_env].filter(Boolean);
+  for (const n of names) if (process.env[n]) return `env:${n}`;
+  for (const f of keyPaths(channel)) if (existsSync(f) && readFileSync(f, 'utf8').trim()) return `file:${f}`;
+  return 'none';
 }
 function loadProvider(channel) { const file = { fal: 'fal-video', replicate: 'replicate-video' }[channel] ?? channel; return import(new URL(`../providers/${file}.mjs`, import.meta.url)); }
 function authText(channel) { const c = REG.providers[channel] ?? {}; const n = Array.isArray(c.auth_env) ? c.auth_env.join(' / ') : c.auth_env; return n + (c.auth_file ? `（或 ${c.auth_file}）` : ''); }
@@ -354,6 +371,7 @@ ${lines.join('\n')}
   --dry-run        只组装+校验+估价，不提交、不需要 key
   --list           机器可读目录
   --report         账本报表
+  --check          渠道体检（零成本密钥探测，不提交任务）
   --resume <id>    重取任务（fal request_id / replicate prediction_id）
   --force          忽略本地月预算拦截
 
@@ -375,6 +393,34 @@ const a = parseArgs();
 if (a.help) { printHelp(); process.exit(0); }
 if (a.list) { printCatalog(); process.exit(0); }
 if (a.report) { execFileSync(process.execPath, [join(HERE, 'budget.mjs')], { stdio: 'inherit' }); process.exit(0); }
+if (a.check) { process.exit(await runCheck(a)); }
+
+async function runCheck(a) {
+  const GENERATION = new Set(['fal', 'replicate']);   // 生成通道：缺 key / key 无效 = 失败
+  const channels = a.provider ? [a.provider] : Object.keys(REG.providers ?? {});
+  console.log('🔍 渠道体检（零成本：只读探测，不提交任何任务）');
+  let bad = 0, optionalMissing = 0;
+  for (const ch of channels) {
+    const cfg = REG.providers?.[ch];
+    if (!cfg) { console.log(`  ✗ ${ch}: 未在 models.json providers 注册`); bad++; continue; }
+    const key = resolveKey(ch);
+    const src = keySource(ch);
+    if (!key) {
+      if (GENERATION.has(ch)) { bad++; console.log(`  ✗ ${ch}: 未找到密钥（${authText(ch)}；也可放 ~/.dsh/keys/${ch}）`); }
+      else { optionalMissing++; console.log(`  - ${ch}: 未配置（可选通道，TTS 相关功能不可用）`); }
+      continue;
+    }
+    if (!GENERATION.has(ch)) { console.log(`  · ${ch}: 已配置（未做网络探测，TTS 通道无只读校验端点）  (${src})`); continue; }
+    try {
+      const probe = ch === 'fal' ? await probeFalAuth({ apiKey: key }) : await probeReplicateAuth({ apiKey: key });
+      if (probe.ok) console.log(`  ✓ ${ch}: ${probe.detail}  (${src})`);
+      else { bad++; console.log(`  ✗ ${ch}: ${probe.reason === 'invalid_key' ? '密钥无效' : probe.reason}${probe.detail ? ' — ' + probe.detail : ''}  (${src})`); }
+    } catch (e) { bad++; console.log(`  ✗ ${ch}: 探测失败（可能是网络）— ${e.message.slice(0, 120)}  (${src})`); }
+  }
+  if (bad) console.log(`\n❌ ${bad} 个生成渠道不可用${optionalMissing ? `（另有 ${optionalMissing} 个可选通道未配置）` : ''}`);
+  else console.log(`\n✅ 生成渠道全部可用${optionalMissing ? `（${optionalMissing} 个可选 TTS 通道未配置，不影响出片）` : '（可以放心批量生成）'}`);
+  return bad ? 2 : 0;
+}
 
 async function main() {
   // --resume/--cancel 可凭账本 task_id 反查 model/通道/操作

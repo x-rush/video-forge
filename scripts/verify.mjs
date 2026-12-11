@@ -73,6 +73,17 @@ for (const [alias, m] of Object.entries(REG.video_models)) {
   }
 }
 
+// --check 体检（离线可测：无密钥应退出 2）
+const NOKEY_ENV = { PATH: process.env.PATH, HOME: '/nonexistent-home-for-verify' };
+const doctor = spawnSync(process.execPath, ['scripts/gen-video.mjs', '--check'], { cwd: ROOT, encoding: 'utf8', env: NOKEY_ENV });
+if (doctor.status !== 2) bad(`--check 无生成渠道密钥时应退出 2（实际 ${doctor.status}）`);
+else good('--check 无密钥退出 2');
+for (const ch of ['fal', 'replicate']) {
+  const r = spawnSync(process.execPath, ['scripts/gen-video.mjs', '--check', '--provider', ch], { cwd: ROOT, encoding: 'utf8', env: NOKEY_ENV });
+  if (r.status !== 2 || !/未找到密钥/.test(r.stdout + r.stderr)) bad(`--check --provider ${ch} 未报缺密钥`);
+}
+good('--check 覆盖生成通道');
+
 const docs = ['SKILL.md', 'README.md'].filter((f) => existsSync(join(ROOT, f)));
 const text = docs.map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
 for (const s of ['gen-video.js', 'gen-tts.js', 'assemble.js', 'inspect.js', 'gen-srt.js', 'budget.js', 'veo31-fast', 'klingv3']) if (text.includes(s)) bad(`文档含过期引用 ${s}`);
