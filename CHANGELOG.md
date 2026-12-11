@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1.0 — 2026-12-11
+
+- **failover 实测修复**：账本补 `fallback_from`；Replicate `alibaba/wan-3` 时长下限 2s 写入 registry 并由 CLI 预检
+- **实扣透传**：provider 返回 `actual_cost_usd` 时账本记 `actual_usd`（fal 视频通常无 usage，属前向兼容）
+- **examples/**：fal i2v 26s（480×480/6.58s/含音轨）、Replicate t2v 103s（854×480/5.04s/含音轨）、ASR 6.2s→2 条字幕
+- 任务控制：`--cancel`（fal/Replicate）、`--resume` 账本反推、`--timeout` 暴露
+
+
 ## v2.0.0 — 2026-12
 
 **破坏性升级：registry v2 + Replicate 一等通道。**
