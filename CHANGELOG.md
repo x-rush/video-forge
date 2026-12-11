@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.1.1 — 2026-12-11
+
+- `--check` 体检（fal / Replicate 零成本探测；TTS 通道为可选，缺 key 只提示）
+- 密钥目录回退：`~/.dsh/keys/<channel>`；`budget --balance` 读密钥文件
+- SKILL 修正重复的 `# 7)` 小节编号
+- vendored forge-core 对齐（probe + falActualCost）
+
 ## v2.1.0 — 2026-12-11
 
 - **failover 实测修复**：账本补 `fallback_from`；Replicate `alibaba/wan-3` 时长下限 2s 写入 registry 并由 CLI 预检
