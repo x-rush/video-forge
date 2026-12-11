@@ -66,7 +66,8 @@ const now = new Date();
 const all = loadEntries();
 const today = all.filter((e) => sameDay(new Date(e.ts), now));
 const month = all.filter((e) => sameMonth(new Date(e.ts), now));
-const videoSum = (arr) => arr.filter((e) => e.purpose === "video").reduce((s, e) => s + (e.est_usd ?? 0), 0);
+const costOf = (e) => e.actual_usd ?? e.est_usd ?? 0;
+const videoSum = (arr) => arr.filter((e) => e.purpose === "video").reduce((s, e) => s + costOf(e), 0);
 const asrSum = (arr) => arr.filter((e) => e.purpose === "asr").reduce((s, e) => s + (e.est_usd ?? 0), 0);
 const ttsChars = (arr, ch) => arr.filter((e) => e.purpose === "tts" && (ch ? e.channel === ch : true)).reduce((s, e) => s + (e.chars ?? 0), 0);
 const budget = loadBudget();
@@ -98,7 +99,7 @@ const monthVideo = month.filter((e) => e.purpose === "video"); const monthPaid =
 console.log(`视频 本月：${usd(videoSum(month))}（${monthPaid} 发${monthResume ? ` + ${monthResume} resume` : ""}）`);
 console.log(`视频 累计：${usd(videoSum(all))}（${all.filter((e) => e.purpose === "video").length} 发）`);
 const byModel = {};
-for (const e of month.filter((x) => x.purpose === "video")) (byModel[`${e.channel}/${e.model}`] ??= { n: 0, usd: 0 }), byModel[`${e.channel}/${e.model}`].n++, byModel[`${e.channel}/${e.model}`].usd += e.est_usd ?? 0;
+for (const e of month.filter((x) => x.purpose === "video")) (byModel[`${e.channel}/${e.model}`] ??= { n: 0, usd: 0 }), byModel[`${e.channel}/${e.model}`].n++, byModel[`${e.channel}/${e.model}`].usd += costOf(e);
 if (Object.keys(byModel).length) {
   console.log("本月视频明细：");
   for (const [m, v] of Object.entries(byModel)) console.log(`  ${m.padEnd(18)} ${String(v.n).padStart(3)} 发  ${usd(v.usd)}`);

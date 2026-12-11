@@ -10,12 +10,12 @@ const transport = createFal();
 
 export async function generate({ endpoint, params, apiKey, onLog = () => {}, timeoutMs = 900_000 }) {
   const r = await transport.generate({ endpoint, body: params, apiKey, onLog, timeoutMs });
-  return { task_id: r.task_id, video_url: r.urls[0], videos: r.urls, raw: r.raw };
+  return { task_id: r.task_id, video_url: r.urls[0], videos: r.urls, actual_cost_usd: r.actual_cost_usd ?? null, raw: r.raw };
 }
 
 export async function resume({ request_id, endpoint, apiKey, onLog = () => {}, timeoutMs = 900_000 }) {
   const r = await transport.resume({ request_id, endpoint, apiKey, onLog, timeoutMs });
-  return { task_id: r.task_id, video_url: r.urls[0], videos: r.urls, raw: r.raw };
+  return { task_id: r.task_id, video_url: r.urls[0], videos: r.urls, actual_cost_usd: r.actual_cost_usd ?? null, raw: r.raw };
 }
 
 export const cancel = transport.cancel;
