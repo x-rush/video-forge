@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { homedir } from "node:os";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LOG = join(HERE, "gen-log.jsonl");
@@ -31,9 +32,19 @@ function loadBudget() {
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const sameMonth = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 
+function readKeyFile(names) {
+  for (const n of names) {
+    if (process.env[n]) return process.env[n];
+  }
+  for (const f of [join(HERE, '..', 'providers', 'token.txt'), join(homedir(), '.dsh', 'keys', 'fal')]) {
+    if (existsSync(f)) { const t = readFileSync(f, 'utf8').trim().split(/\r?\n/)[0].trim(); if (t) return t; }
+  }
+  return null;
+}
 async function fetchFalBalance() {
-  const key = process.env.FAL_ADMIN_KEY || process.env.FAL_KEY;
-  if (!key) return { err: "FAL_ADMIN_KEY / FAL_KEY 均未设置" };
+  // 也读 ~/.dsh/keys/fal（不再要求必须 export 到环境变量）
+  const key = readKeyFile(['FAL_ADMIN_KEY', 'FAL_KEY']);
+  if (!key) return { err: "FAL_ADMIN_KEY / FAL_KEY 均未设置（也查了 providers/token.txt 与 ~/.dsh/keys/fal）" };
   try {
     const r = await fetch("https://api.fal.ai/v1/account/billing?expand=credits", {
       headers: { Authorization: `Key ${key}` }, signal: AbortSignal.timeout(8000),
