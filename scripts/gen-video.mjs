@@ -462,8 +462,10 @@ async function finish(result, plan, a, started, primaryChannel) {
   const probe = probeVideo(dest);
   console.log(`✅ 成片 ${plan.channel}:${plan.op} → ${dest}（${(buf.length / 1048576).toFixed(1)}MB${probe.duration_s ? `，${probe.duration_s.toFixed(1)}s` : ''}${probe.width ? `，${probe.width}x${probe.height}` : ''}${probe.has_audio ? '，含音轨' : '，无音轨'}）`);
   writeFileSync(join(outDir, 'meta.json'), JSON.stringify({ skill: 'video-forge', channel: plan.channel, op: plan.op, endpoint: plan.endpoint, task_id: result.task_id, requested: plan.body, video_url: result.video_url, file: dest, bytes: buf.length, probe, finished_at: new Date().toISOString() }, null, 2));
-  appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), skill: 'video-forge', purpose: 'video', channel: plan.channel, fallback_from: plan.channel !== primaryChannel ? primaryChannel : undefined, model: a.model, op: plan.op, task_id: result.task_id, est_usd: a.resume ? 0 : plan.est ?? 0, seconds: Math.round((Date.now() - startedAt) / 1000), endpoint: plan.endpoint, param_keys: Object.keys(plan.body), video_seconds: probe.duration_s ?? null, resolution: probe.width ? `${probe.width}x${probe.height}` : null, prompt: (a.prompt ?? '').slice(0, 80), out_dir: outDir }) + '\n');
-  console.log(`📒 记账：${plan.channel}/${a.model}${plan.est ? ` · 估算 $${plan.est.toFixed(2)}` : ''} · 报表：node scripts/budget.mjs`);
+  appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), skill: 'video-forge', purpose: 'video', channel: plan.channel, fallback_from: plan.channel !== primaryChannel ? primaryChannel : undefined, model: a.model, op: plan.op, task_id: result.task_id, est_usd: a.resume ? 0 : plan.est ?? 0,
+    actual_usd: a.resume ? null : (result.actual_cost_usd ?? null), seconds: Math.round((Date.now() - startedAt) / 1000), endpoint: plan.endpoint, param_keys: Object.keys(plan.body), video_seconds: probe.duration_s ?? null, resolution: probe.width ? `${probe.width}x${probe.height}` : null, prompt: (a.prompt ?? '').slice(0, 80), out_dir: outDir }) + '\n');
+  const actual = a.resume ? null : result.actual_cost_usd;
+  console.log(`📒 记账：${plan.channel}/${a.model}${actual != null ? ` · 实扣 $${actual.toFixed(4)}` : plan.est ? ` · 估算 $${plan.est.toFixed(2)}` : ''} · 报表：node scripts/budget.mjs`);
 }
 
 main().catch((e) => { console.error(`❌ ${String(e?.message ?? e)}`); process.exit(3); });
