@@ -86,7 +86,11 @@ good('--check 覆盖生成通道');
 
 const docs = ['SKILL.md', 'README.md', 'README.zh.md'].filter((f) => existsSync(join(ROOT, f)));
 const text = docs.map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
-for (const s of ['gen-video.js', 'gen-tts.js', 'assemble.js', 'inspect.js', 'gen-srt.js', 'budget.js', 'veo31-fast', 'klingv3']) if (text.includes(s)) bad(`文档含过期引用 ${s}`);
+// 用词边界匹配：避免把 "budget.json" 误判成过期的 "budget.js"
+for (const s of ['gen-video.js', 'gen-tts.js', 'assemble.js', 'inspect.js', 'gen-srt.js', 'budget.js', 'veo31-fast', 'klingv3']) {
+  const re = new RegExp('(?<![\\w.])' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w])');
+  if (re.test(text)) bad(`文档含过期引用 ${s}`); else good(`文档无过期引用 ${s}`);
+}
 for (const f of ['README.md', 'README.zh.md']) {
   if (!existsSync(join(ROOT, f))) continue;
   const t = readFileSync(join(ROOT, f), 'utf8');
