@@ -84,8 +84,17 @@ for (const ch of ['fal', 'replicate']) {
 }
 good('--check 覆盖生成通道');
 
-const docs = ['SKILL.md', 'README.md'].filter((f) => existsSync(join(ROOT, f)));
+const docs = ['SKILL.md', 'README.md', 'README.zh.md'].filter((f) => existsSync(join(ROOT, f)));
 const text = docs.map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
 for (const s of ['gen-video.js', 'gen-tts.js', 'assemble.js', 'inspect.js', 'gen-srt.js', 'budget.js', 'veo31-fast', 'klingv3']) if (text.includes(s)) bad(`文档含过期引用 ${s}`);
+for (const f of ['README.md', 'README.zh.md']) {
+  if (!existsSync(join(ROOT, f))) continue;
+  const t = readFileSync(join(ROOT, f), 'utf8');
+  for (const m of t.matchAll(/src="(docs\/assets\/[^"]+)"/g)) {
+    if (existsSync(join(ROOT, m[1]))) good(`${f} 资产 ${m[1]}`);
+    else bad(`${f} 引用了不存在的资产 ${m[1]}`);
+  }
+}
+
 console.log(`\n${fails ? '❌' : '✅'} verify: ${checks} 项通过, ${fails} 项失败`);
 process.exit(fails ? 2 : 0);
