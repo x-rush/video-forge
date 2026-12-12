@@ -12,6 +12,20 @@ fal.ai is the default channel, Replicate is a first-class one. Text-to-video, im
 
 <p align="center"><sub>Left: fal <code>h3-max-turbo</code> image-to-video — 26s wall clock, 480×480, 6.58s clip with audio. Right: Replicate <code>wan-3</code> text-to-video — 103s wall clock, 854×480, 5.04s clip with audio. Real runs, 2026-11-30.</sub></p>
 
+## Install (Agent Skills channel)
+
+```bash
+npx skills add x-rush/video-forge -y        # installs into .agents/skills/ for Claude Code, Codex, Cursor, Copilot, Gemini CLI, Cline, …
+```
+
+Verify the CLI is installed and find the entry points before spending anything:
+
+```bash
+node .agents/skills/video-forge/scripts/verify.mjs   # offline, no API keys
+node .agents/skills/video-forge/scripts/gen-video.mjs --check    # zero-cost credential probe
+```
+
+
 ## Why this exists
 
 Video generation is where an agent's happy path breaks down: the endpoints disagree about parameter names, some models exist on one channel only, prices depend on resolution *and* whether a video is fed in, and a 6-second clip can take two minutes. This engine treats the whole pipeline as one contract:
@@ -83,6 +97,19 @@ Failover is not a diagram here: the drill used a deliberately invalid `FAL_KEY` 
 [image-forge](https://github.com/x-rush/image-forge) · [music-forge](https://github.com/x-rush/music-forge) · [forge-core](https://github.com/x-rush/forge-core) (shared zero-dep core) · [photo-retouch](https://github.com/x-rush/photo-retouch)
 
 By [@xrushai](https://x.com/xrushai) · [x-rush.ai](https://x-rush.ai) · [中文 README](README.zh.md)
+
+## Security and trust
+
+Skills run with the permissions of your agent, so here is exactly what this skill does and does not do:
+
+- **Network**: only the generation providers (fal, Replicate, and the music/ASR providers), over HTTPS. No analytics, no telemetry, no third-party endpoints.
+- **Files**: writes only to the output directory you pass with `--out`, plus the ledger `scripts/gen-log.jsonl` and budget file `scripts/budget.json`.
+- **Credentials**: read from environment variables, a gitignored token file, or `~/.dsh/keys/<channel>`. They are never logged, never written into artifacts, and never sent anywhere except the provider they belong to.
+- **Money**: every paid call is preceded by an estimate; `--dry-run` and `--check` are free and offline; a monthly budget can hard-block (exit 2).
+- **No shell-out beyond `ffmpeg`/`ffprobe`** for local media work, invoked with argument arrays (never string concatenation).
+
+Audit the code before installing: it is a few hundred lines of plain ESM per script, no dependencies, no build step.
+
 
 ## Notes
 
