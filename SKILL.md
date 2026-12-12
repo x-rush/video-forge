@@ -1,6 +1,6 @@
 ---
 name: video-forge
-description: 多通道 AI 视频生成 + 配音合成引擎（fal 默认 + Replicate 一等通道：Wan 3 / Seedance 2.0+2.5 / MiniMax H3 / Gemini Omni；TTS 用 ElevenLabs 英文 + 火山豆包中文；ffmpeg 合成）。当用户要求生成视频、文生视频、图生视频、视频编辑、配音、TTS、口播、短视频、BGM 混音，或提到 视频、视频配乐、视频号、抖音视频、短片、video clip、voiceover 时使用——即使没有说"生成"。需要 FAL_KEY；可选 REPLICATE_API_TOKEN / ELEVENLABS_API_KEY / VOLC_TTS_API_KEY。零依赖，Node ≥ 18（合成与时长校验需 ffmpeg/ffprobe）。
+description: Generate video and finish it: text/image-to-video across 41 fal and 16 Replicate operations, TTS voiceover, ASR subtitles, ffmpeg assembly; safe channel failover and a measured cost ledger. 多通道 AI 视频生成 + 配音合成引擎（fal 默认 + Replicate 一等通道：Wan 3 / Seedance 2.0+2.5 / MiniMax H3 / Gemini Omni；TTS 用 ElevenLabs 英文 + 火山豆包中文；ffmpeg 合成）。当用户要求生成视频、文生视频、图生视频、视频编辑、配音、TTS、口播、短视频、BGM 混音，或提到 视频、视频配乐、视频号、抖音视频、短片、video clip、voiceover 时使用——即使没有说"生成"。需要 FAL_KEY；可选 REPLICATE_API_TOKEN / ELEVENLABS_API_KEY / VOLC_…
 ---
 
 # video-forge — 多通道视频生成 + 配音合成引擎
